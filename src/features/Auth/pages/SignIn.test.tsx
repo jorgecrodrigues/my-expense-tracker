@@ -13,7 +13,9 @@ import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 const { signInMock, toasterMock, useOauthMock } = vi.hoisted(() => ({
   signInMock: vi.fn(),
   toasterMock: { create: vi.fn() },
-  useOauthMock: vi.fn(() => ({ flowError: null })),
+  useOauthMock: vi.fn(
+    (): { flowError: { error: string } | null } => ({ flowError: null }),
+  ),
 }));
 
 vi.mock("@convex-dev/auth/methods/github/react", () => ({
