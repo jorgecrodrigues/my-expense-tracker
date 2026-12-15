@@ -10,15 +10,26 @@ import {
 import "@testing-library/jest-dom/vitest";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 
-const { signInMock, toasterMock } = vi.hoisted(() => ({
+const { signInMock, toasterMock, useOauthMock } = vi.hoisted(() => ({
   signInMock: vi.fn(),
   toasterMock: { create: vi.fn() },
+  useOauthMock: vi.fn(() => ({ flowError: null })),
 }));
 
-vi.mock("@convex-dev/auth/react", () => ({
-  useAuthActions: () => ({
+vi.mock("@convex-dev/auth/methods/github/react", () => ({
+  useSignInWithGithub: () => ({
     signIn: signInMock,
   }),
+  useOauth: () => useOauthMock(),
+}));
+
+vi.mock("../../../../convex/_generated/api", () => ({
+  api: {
+    auth: {
+      startSignInWithGithub: "auth:startSignInWithGithub",
+      completeSignInWithGithub: "auth:completeSignInWithGithub",
+    },
+  },
 }));
 
 vi.mock("@/components/ui/toaster", () => ({ toaster: toasterMock }));
@@ -40,6 +51,7 @@ function renderSignIn() {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  useOauthMock.mockReturnValue({ flowError: null });
 });
 
 describe("SignIn", () => {
@@ -65,7 +77,7 @@ describe("SignIn", () => {
     ).toBeEnabled();
   });
 
-  it("calls signIn('github') and shows a loading state", () => {
+  it("calls signIn and shows a loading state", () => {
     signInMock.mockReturnValue(new Promise(() => {}));
     renderSignIn();
 
@@ -73,14 +85,17 @@ describe("SignIn", () => {
       screen.getByRole("button", { name: /sign in with github/i }),
     );
 
-    expect(signInMock).toHaveBeenCalledWith("github");
+    expect(signInMock).toHaveBeenCalledTimes(1);
     expect(
       screen.getByRole("button", { name: /redirecting to github/i }),
     ).toBeDisabled();
   });
 
-  it("shows an error toast and re-enables the button when sign-in fails", async () => {
-    signInMock.mockRejectedValue(new Error("Popup blocked"));
+  it("shows an error toast and re-enables the button when sign-in fails to start", async () => {
+    signInMock.mockResolvedValue({
+      status: "error",
+      userError: { error: "OTHER_ERROR", cause: new Error("unreachable") },
+    });
     renderSignIn();
 
     fireEvent.click(
@@ -92,12 +107,29 @@ describe("SignIn", () => {
         expect.objectContaining({
           type: "error",
           title: "Could not sign in",
-          description: "Popup blocked",
+          description: "Couldn't start GitHub sign-in. Please try again.",
         }),
       ),
     );
     expect(
       screen.getByRole("button", { name: /sign in with github/i }),
     ).toBeEnabled();
+  });
+
+  it("shows an error toast when OAuth flow fails after redirect", async () => {
+    useOauthMock.mockReturnValue({
+      flowError: { error: "ACCESS_DENIED" },
+    });
+    renderSignIn();
+
+    await waitFor(() =>
+      expect(toasterMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "error",
+          title: "Could not sign in",
+          description: "Sign-in was cancelled.",
+        }),
+      ),
+    );
   });
 });

@@ -7,6 +7,7 @@ import { Provider as UiProvider } from "@/components/ui/provider.tsx";
 import { Toaster } from "@/components/ui/toaster.tsx";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { api } from "../convex/_generated/api";
 
 import "./index.css";
 
@@ -26,7 +27,14 @@ createRoot(document.getElementById("root")!).render(
         </Fragment>
       }
     >
-      <ConvexAuthProvider client={convexClient}>
+      <ConvexAuthProvider
+        client={convexClient}
+        api={{
+          refreshSession: api.auth.refreshSession,
+          signOut: api.auth.signOut,
+          isAuthenticated: api.auth.isAuthenticated,
+        }}
+      >
         <UiProvider>
           <App />
           <Toaster />

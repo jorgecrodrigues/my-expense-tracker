@@ -19,8 +19,8 @@ A personal expense tracker: record spending by month, explore dashboards with ch
 | UI | React 19, Chakra UI v3, Emotion |
 | Routing | [wouter](https://github.com/molefrog/wouter) |
 | Backend | [Convex](https://convex.dev/) (queries, mutations, actions, auth, storage) |
-| Auth | `@convex-dev/auth` with `@auth/core` |
-| Build | Vite 7, TypeScript |
+| Auth | `@convex-dev/auth` v2 (GitHub OAuth) |
+| Build | Vite 8, TypeScript |
 | Tests | Vitest, Testing Library, jsdom; Playwright for E2E |
 
 ## Project layout
@@ -145,29 +145,25 @@ Sign-in is handled by Convex Auth with the GitHub provider (`convex/auth.ts`). E
    npx convex env set SITE_URL http://localhost:5173
    ```
 
-2. **JWT signing keys** — generate a key pair:
-
-   ```bash
-   node generateKeys.mjs
-   ```
-
-   It prints `JWT_PRIVATE_KEY=...` and `JWKS=...`. Paste **each value** into the dashboard's Environment Variables page (the values are long and contain spaces/quotes, so the dashboard is easier than the CLI).
-
-3. **GitHub OAuth app** — in GitHub go to **Settings → Developer settings → OAuth Apps → New OAuth App** and use:
+2. **GitHub OAuth app** — in GitHub go to **Settings → Developer settings → OAuth Apps → New OAuth App** (or edit the existing app) and use:
 
    | Field | Value |
    |-------|-------|
    | Homepage URL | `http://localhost:5173` |
-   | Authorization callback URL | `https://<your-deployment>.convex.site/api/auth/callback/github` |
+   | Authorization callback URL | `https://<your-deployment>.convex.site/oauth/github/callback` |
 
    Use the same deployment name as in `VITE_CONVEX_URL`, but with **`.convex.site`** (not `.convex.cloud`). Then save the client ID and a newly generated client secret:
 
    ```bash
-   npx convex env set AUTH_GITHUB_ID <client-id>
-   npx convex env set AUTH_GITHUB_SECRET <client-secret>
+   npx convex env set AUTH_GITHUB_CLIENT_ID <client-id>
+   npx convex env set AUTH_GITHUB_CLIENT_SECRET <client-secret>
    ```
 
-`CONVEX_SITE_URL` (used by `convex/auth.config.ts`) is a built-in Convex variable; you don't need to set it.
+   If you previously used Convex Auth v1, rename the old vars (or set the new ones and remove the old):
+   `AUTH_GITHUB_ID` → `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_SECRET` → `AUTH_GITHUB_CLIENT_SECRET`.
+   You can also remove `JWT_PRIVATE_KEY` and `JWKS` — v2 signs tokens with the deployment key.
+
+`CONVEX_SITE_URL` is a built-in Convex variable; you don't need to set it.
 
 ### Environment variables reference
 
@@ -177,8 +173,7 @@ Sign-in is handled by Convex Auth with the GitHub provider (`convex/auth.ts`). E
 | `CONVEX_DEPLOYMENT` | `.env.local` | Which deployment `convex dev` targets (written by the CLI on first login) |
 | `CONVEX_DEPLOY_KEY` | `.env.local` | Optional; non-interactive `convex dev` (used in Docker) |
 | `SITE_URL` | Convex deployment | Frontend URL to return to after OAuth |
-| `JWT_PRIVATE_KEY`, `JWKS` | Convex deployment | Sign/verify auth tokens |
-| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | Convex deployment | GitHub OAuth app credentials |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET` | Convex deployment | GitHub OAuth app credentials |
 
 `.env.local` is git-ignored (`*.local`) — never commit it.
 
@@ -188,7 +183,7 @@ Sign-in is handled by Convex Auth with the GitHub provider (`convex/auth.ts`). E
 |---------|-----|
 | `Could not find public function for '...'` | Convex isn't running or hasn't finished pushing. Start `npm run convex:dev` and wait for `Convex functions ready!` |
 | Blank page / Convex client error about the URL | `VITE_CONVEX_URL` is missing or wrong in `.env.local`. Fix it and restart Vite (Docker: `docker compose up -d --force-recreate frontend`) |
-| GitHub shows "redirect_uri is not associated with this application" | The OAuth callback URL must be `https://<deployment>.convex.site/api/auth/callback/github` |
+| GitHub shows "redirect_uri is not associated with this application" | The OAuth callback URL must be `https://<deployment>.convex.site/oauth/github/callback` |
 | After GitHub login you land on the wrong URL or an error | Check `SITE_URL` on the Convex deployment matches the URL you open (`http://localhost:5173`) |
 | `convex dev` in Docker asks to log in every time | Set `CONVEX_DEPLOY_KEY` in `.env.local` and recreate the container |
 | `exec: "run": executable file not found` | Use `docker compose exec frontend npm run convex:dev` (with `npm`) |
@@ -211,7 +206,7 @@ Sign-in is handled by Convex Auth with the GitHub provider (`convex/auth.ts`). E
 
 ## Convex
 
-- **Schema** — `convex/schema.ts`: tables for users, expenses, expense files, bank accounts, and cards (plus auth tables from `@convex-dev/auth`).
+- **Schema** — `convex/schema.ts`: tables for users, expenses, expense files, bank accounts, and cards. Auth sessions/accounts live in Convex Auth components.
 - **API** — Functions live under `convex/`; generated types are in `convex/_generated/`.
 - **Local dev** — Always use `npm run convex:dev` while iterating. `npx convex deploy` pushes to **production** and should not be used for development.
 
