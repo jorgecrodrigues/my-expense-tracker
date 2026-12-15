@@ -10,7 +10,10 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import { useAuthActions } from "@convex-dev/auth/react";
+import {
+  useOauth,
+  useSignInWithGithub,
+} from "@convex-dev/auth/methods/github/react";
 import {
   IconBrandGithub,
   IconChartBar,
@@ -21,6 +24,7 @@ import {
 import { BrandIcon } from "@/shared/components/icons/BrandIcon";
 import { pageStaggerEnter } from "@/shared/animation/chakraMotion";
 import { toaster } from "@/components/ui/toaster";
+import { api } from "../../../../convex/_generated/api";
 
 const FEATURES: { icon: TablerIcon; title: string; description: string }[] = [
   {
@@ -76,22 +80,56 @@ function FeatureList() {
   );
 }
 
+function oauthFlowErrorMessage(
+  error: "ACCESS_DENIED" | "EXPIRED" | "INVALID_FLOW" | "OTHER_ERROR",
+): string {
+  switch (error) {
+    case "ACCESS_DENIED":
+      return "Sign-in was cancelled.";
+    case "EXPIRED":
+      return "That sign-in took too long. Please try again.";
+    case "INVALID_FLOW":
+      return "This sign-in can't be completed here. Please try again.";
+    case "OTHER_ERROR":
+      return "Something went wrong during sign-in. Please try again.";
+    default: {
+      const _exhaustive: never = error;
+      return `Unknown error: ${String(_exhaustive)}`;
+    }
+  }
+}
+
 export default function SignIn() {
-  const { signIn } = useAuthActions();
+  const { signIn } = useSignInWithGithub(api.auth);
+  const { flowError } = useOauth();
   const [signingIn, setSigningIn] = React.useState(false);
+  const flowErrorToastShown = React.useRef(false);
+
+  React.useEffect(() => {
+    if (flowError === null) {
+      flowErrorToastShown.current = false;
+      return;
+    }
+    if (flowErrorToastShown.current) return;
+    flowErrorToastShown.current = true;
+    toaster.create({
+      type: "error",
+      title: "Could not sign in",
+      description: oauthFlowErrorMessage(flowError.error),
+    });
+  }, [flowError]);
 
   const handleSignIn = async () => {
     setSigningIn(true);
-    try {
-      await signIn("github");
-    } catch (error) {
-      setSigningIn(false);
-      toaster.create({
-        type: "error",
-        title: "Could not sign in",
-        description: error instanceof Error ? error.message : undefined,
-      });
-    }
+    const result = await signIn();
+    if (result.status === "redirect") return;
+
+    setSigningIn(false);
+    toaster.create({
+      type: "error",
+      title: "Could not sign in",
+      description: "Couldn't start GitHub sign-in. Please try again.",
+    });
   };
 
   return (

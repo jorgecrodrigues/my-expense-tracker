@@ -30,6 +30,16 @@ vi.mock("@convex-dev/auth/react", () => ({
   ),
 }));
 
+vi.mock("../convex/_generated/api", () => ({
+  api: {
+    auth: {
+      refreshSession: "auth:refreshSession",
+      signOut: "auth:signOut",
+      isAuthenticated: "auth:isAuthenticated",
+    },
+  },
+}));
+
 vi.mock("@vercel/speed-insights/react", () => ({
   SpeedInsights: () => <div data-testid="speed-insights" />,
 }));

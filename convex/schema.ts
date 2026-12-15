@@ -1,5 +1,4 @@
 import { defineSchema, defineTable } from "convex/server";
-import { authTables } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import {
   creditCardStatementFields,
@@ -8,6 +7,7 @@ import {
 
 /**
  * The Convex schema for the application.
+ * Auth sessions/accounts live in Convex Auth components (not app tables).
  * This defines a single table "expenses" with the following fields:
  * - userId: string - The ID of the user who made the expense.
  * - amount: number - The amount of the expense.
@@ -15,7 +15,6 @@ import {
  * - date: optional string - The date of the expense (optional).
  */
 export default defineSchema({
-  ...authTables,
   users: defineTable({
     name: v.optional(v.string()),
     image: v.optional(v.string()),
