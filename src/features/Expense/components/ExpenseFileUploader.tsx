@@ -162,7 +162,6 @@ export default function ExpenseFileUploader({
               Clear
             </Button>
             <Button
-              colorPalette="blue"
               size="sm"
               loading={uploading}
               loadingText="Uploading..."

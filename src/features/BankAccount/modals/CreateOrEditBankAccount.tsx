@@ -126,7 +126,7 @@ export default function CreateOrEditBankAccountDialog(
             <IconEdit />
           </IconButton>
         ) : (
-          <Button variant="surface" colorPalette="green" size="sm">
+          <Button size="sm">
             Add Account <IconPlus />
           </Button>
         )}
@@ -222,7 +222,6 @@ export default function CreateOrEditBankAccountDialog(
               <Button
                 type="submit"
                 variant="solid"
-                colorPalette={account ? "blue" : "green"}
               >
                 {account ? "Save Changes" : "Add Account"}
               </Button>

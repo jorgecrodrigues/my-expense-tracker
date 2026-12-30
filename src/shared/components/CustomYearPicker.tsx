@@ -9,9 +9,9 @@ import {
 } from "@chakra-ui/react";
 import { formatYearPickerValue, parseYearPickerValue } from "../utils/yearPickerValue";
 import {
-  IconCalendarMinus,
   IconCalendarMonth,
-  IconCalendarPlus,
+  IconChevronLeft,
+  IconChevronRight,
 } from "@tabler/icons-react";
 
 interface CustomYearPickerProps extends DatePickerRootProps {
@@ -46,7 +46,7 @@ export default function CustomYearPicker({
               size="sm"
               onClick={onPreviousYear}
             >
-              <IconCalendarMinus />
+              <IconChevronLeft />
             </IconButton>
             <IconButton
               aria-label="Next year"
@@ -54,7 +54,7 @@ export default function CustomYearPicker({
               size="sm"
               onClick={onNextYear}
             >
-              <IconCalendarPlus />
+              <IconChevronRight />
             </IconButton>
           </>
         }

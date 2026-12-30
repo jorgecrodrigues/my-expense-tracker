@@ -61,8 +61,8 @@ function FeatureList() {
             align="center"
             justify="center"
             borderRadius="lg"
-            bg="bg.emphasized"
-            color="fg"
+            bg="brand.subtle"
+            color="brand.fg"
           >
             <Icon as={feature.icon} boxSize={5} />
           </Flex>
@@ -141,9 +141,9 @@ export default function SignIn() {
       pt="env(safe-area-inset-top)"
       pb="env(safe-area-inset-bottom)"
       bgGradient={{ md: "to-br" }}
-      gradientFrom="green.500/25"
+      gradientFrom="brand.500/25"
       gradientVia="bg"
-      gradientTo="teal.600/25"
+      gradientTo="brand.700/25"
     >
       <Flex
         w="full"
@@ -210,7 +210,8 @@ export default function SignIn() {
             w="full"
             maxW="sm"
             variant="outline"
-            borderRadius="xl"
+            borderRadius="2xl"
+            boxShadow="panel"
             {...pageStaggerEnter(300)}
           >
             <Card.Body gap={5} p={{ base: 5, md: 6 }}>

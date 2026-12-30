@@ -156,6 +156,15 @@ export const reassignUserData = internalMutation({
       await ctx.db.patch(doc._id, { userId: toUserId });
     }
 
+    // Saved analyses are a cache of the data above and can be regenerated.
+    const analyses = await ctx.db
+      .query("yearAnalyses")
+      .withIndex("by_userId_and_year", (q) => q.eq("userId", fromUserId))
+      .collect();
+    for (const analysis of analyses) {
+      await ctx.db.delete(analysis._id);
+    }
+
     // Prefer keeping profile fields from the older account when the new one is empty.
     await ctx.db.patch(toUserId, {
       name: toUser.name ?? fromUser.name,

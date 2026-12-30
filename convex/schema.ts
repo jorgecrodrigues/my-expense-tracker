@@ -4,6 +4,7 @@ import {
   creditCardStatementFields,
   creditCardTransactionFields,
 } from "./lib/creditCardValidators";
+import { yearAnalysisFields } from "./lib/yearInsightsValidators";
 
 /**
  * The Convex schema for the application.
@@ -107,4 +108,8 @@ export default defineSchema({
     userId: v.id("users"),
     name: v.string(),
   }).index("by_userId", ["userId"]),
+  yearAnalyses: defineTable(yearAnalysisFields).index("by_userId_and_year", [
+    "userId",
+    "year",
+  ]),
 });

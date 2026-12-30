@@ -12,6 +12,7 @@ import {
   useFileUpload,
 } from "@chakra-ui/react";
 import { IconCloudUpload, IconFileTypePdf, IconSparkles } from "@tabler/icons-react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { toaster } from "@/components/ui/toaster";
 import {
   CREDIT_CARD_ISSUERS,
@@ -61,14 +62,9 @@ export default function StatementUploader() {
   };
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-    >
+    <Panel>
       <Stack gap={4}>
+        <PanelTitle>Add a statement</PanelTitle>
         <Field.Root maxW="xs">
           <Field.Label>Card issuer</Field.Label>
           <NativeSelect.Root disabled={uploading}>
@@ -92,7 +88,7 @@ export default function StatementUploader() {
         <FileUpload.RootProvider value={fileUpload} alignItems="stretch" gap={3}>
           <FileUpload.HiddenInput />
           <FileUpload.Dropzone w="full" minH="32" cursor="pointer">
-            <Icon as={IconCloudUpload} boxSize={8} color="fg.muted" />
+            <Icon as={IconCloudUpload} boxSize={8} color="brand.fg" />
             <FileUpload.DropzoneContent>
               <Box>Drag and drop the statement PDF here, or click to browse</Box>
               <Box color="fg.muted">One PDF, up to {MAX_SIZE_MB} MB</Box>
@@ -124,7 +120,6 @@ export default function StatementUploader() {
                 Clear
               </Button>
               <Button
-                colorPalette="blue"
                 size="sm"
                 loading={uploading}
                 loadingText="Uploading..."
@@ -137,6 +132,6 @@ export default function StatementUploader() {
           </HStack>
         )}
       </Stack>
-    </Box>
+    </Panel>
   );
 }

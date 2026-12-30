@@ -22,8 +22,8 @@ import {
 } from "../utils/monthPickerValue";
 
 vi.mock("@tabler/icons-react", () => ({
-  IconCalendarMinus: () => <span>previous month</span>,
-  IconCalendarPlus: () => <span>next month</span>,
+  IconChevronLeft: () => <span>previous month</span>,
+  IconChevronRight: () => <span>next month</span>,
   IconCalendarMonth: () => <span>open calendar</span>,
 }));
 
@@ -60,14 +60,14 @@ describe("CustomMonthPicker", () => {
     it("renders the previous month button", () => {
       renderWithChakra(<CustomMonthPicker />);
       expect(
-        screen.getByRole("button", { name: "previous month" }),
+        screen.getByRole("button", { name: "Previous month" }),
       ).toBeInTheDocument();
     });
 
     it("renders the next month button", () => {
       renderWithChakra(<CustomMonthPicker />);
       expect(
-        screen.getByRole("button", { name: "next month" }),
+        screen.getByRole("button", { name: "Next month" }),
       ).toBeInTheDocument();
     });
 
@@ -97,28 +97,28 @@ describe("CustomMonthPicker", () => {
     it("calls onPreviousMonth when the previous month button is clicked", () => {
       const onPreviousMonth = vi.fn();
       renderWithChakra(<CustomMonthPicker onPreviousMonth={onPreviousMonth} />);
-      fireEvent.click(screen.getByRole("button", { name: "previous month" }));
+      fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
       expect(onPreviousMonth).toHaveBeenCalledTimes(1);
     });
 
     it("calls onNextMonth when the next month button is clicked", () => {
       const onNextMonth = vi.fn();
       renderWithChakra(<CustomMonthPicker onNextMonth={onNextMonth} />);
-      fireEvent.click(screen.getByRole("button", { name: "next month" }));
+      fireEvent.click(screen.getByRole("button", { name: "Next month" }));
       expect(onNextMonth).toHaveBeenCalledTimes(1);
     });
 
     it("does not throw when onPreviousMonth is not provided", () => {
       renderWithChakra(<CustomMonthPicker />);
       expect(() =>
-        fireEvent.click(screen.getByRole("button", { name: "previous month" })),
+        fireEvent.click(screen.getByRole("button", { name: "Previous month" })),
       ).not.toThrow();
     });
 
     it("does not throw when onNextMonth is not provided", () => {
       renderWithChakra(<CustomMonthPicker />);
       expect(() =>
-        fireEvent.click(screen.getByRole("button", { name: "next month" })),
+        fireEvent.click(screen.getByRole("button", { name: "Next month" })),
       ).not.toThrow();
     });
   });

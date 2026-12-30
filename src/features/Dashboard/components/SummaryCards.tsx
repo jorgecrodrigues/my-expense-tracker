@@ -1,7 +1,5 @@
-import type { ReactNode } from "react";
 import {
   Badge,
-  Box,
   HStack,
   Progress,
   SimpleGrid,
@@ -9,6 +7,13 @@ import {
   Stat,
   Text,
 } from "@chakra-ui/react";
+import {
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconClock,
+  IconReceipt,
+} from "@tabler/icons-react";
+import StatCard from "@/shared/components/StatCard";
 import { formatBRL } from "@/shared/utils/currency";
 import {
   percentChange,
@@ -20,30 +25,6 @@ interface SummaryCardsProps {
   current?: ExpenseTotals;
   /** Totals of the previous month, used for the month-over-month change. */
   previous?: ExpenseTotals;
-}
-
-function SummaryCard({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={{ base: 3, md: 4 }}
-      minW={0}
-    >
-      <Stat.Root gap={1} size={{ base: "sm", md: "md" }}>
-        <Stat.Label>{label}</Stat.Label>
-        {children}
-      </Stat.Root>
-    </Box>
-  );
 }
 
 function MonthOverMonth({ current, previous }: Required<SummaryCardsProps>) {
@@ -75,17 +56,22 @@ function MonthOverMonth({ current, previous }: Required<SummaryCardsProps>) {
   );
 }
 
-const CARD_LABELS = ["Total", "Paid", "Left to pay", "Overdue"] as const;
+const CARDS = {
+  total: { label: "Total", icon: IconReceipt, tone: "brand" },
+  paid: { label: "Paid", icon: IconCircleCheck, tone: "green" },
+  open: { label: "Left to pay", icon: IconClock, tone: "orange" },
+  overdue: { label: "Overdue", icon: IconAlertTriangle, tone: "red" },
+} as const;
 
 export default function SummaryCards({ current, previous }: SummaryCardsProps) {
   if (!current || !previous) {
     return (
       <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-        {CARD_LABELS.map((label) => (
-          <SummaryCard key={label} label={label}>
+        {Object.values(CARDS).map((card) => (
+          <StatCard key={card.label} {...card}>
             <Skeleton height="32px" width="70%" variant="shine" />
             <Skeleton height="14px" width="50%" variant="shine" />
-          </SummaryCard>
+          </StatCard>
         ))}
       </SimpleGrid>
     );
@@ -98,15 +84,15 @@ export default function SummaryCards({ current, previous }: SummaryCardsProps) {
 
   return (
     <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-      <SummaryCard label="Total">
+      <StatCard {...CARDS.total}>
         <Stat.ValueText>{formatBRL(current.total)}</Stat.ValueText>
         <Stat.HelpText>
           {current.count} {current.count === 1 ? "bill" : "bills"}
         </Stat.HelpText>
         <MonthOverMonth current={current} previous={previous} />
-      </SummaryCard>
+      </StatCard>
 
-      <SummaryCard label="Paid">
+      <StatCard {...CARDS.paid}>
         <Stat.ValueText color="fg.success">
           {formatBRL(current.paid)}
         </Stat.ValueText>
@@ -116,7 +102,6 @@ export default function SummaryCards({ current, previous }: SummaryCardsProps) {
         <Progress.Root
           value={paidPercent}
           size="xs"
-          colorPalette="green"
           aria-label="Paid percentage"
         >
           <HStack gap={2}>
@@ -128,16 +113,16 @@ export default function SummaryCards({ current, previous }: SummaryCardsProps) {
             </Progress.ValueText>
           </HStack>
         </Progress.Root>
-      </SummaryCard>
+      </StatCard>
 
-      <SummaryCard label="Left to pay">
+      <StatCard {...CARDS.open}>
         <Stat.ValueText color="fg.warning">{formatBRL(open)}</Stat.ValueText>
         <Stat.HelpText>
           {openCount} open {openCount === 1 ? "bill" : "bills"}
         </Stat.HelpText>
-      </SummaryCard>
+      </StatCard>
 
-      <SummaryCard label="Overdue">
+      <StatCard {...CARDS.overdue}>
         <Stat.ValueText color={current.overdue > 0 ? "fg.error" : undefined}>
           {formatBRL(current.overdue)}
         </Stat.ValueText>
@@ -146,7 +131,7 @@ export default function SummaryCards({ current, previous }: SummaryCardsProps) {
             ? `${current.overdueCount} past due`
             : "Nothing past due"}
         </Stat.HelpText>
-      </SummaryCard>
+      </StatCard>
     </SimpleGrid>
   );
 }

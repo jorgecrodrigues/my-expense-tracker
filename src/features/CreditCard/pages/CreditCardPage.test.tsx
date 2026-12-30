@@ -7,7 +7,8 @@ import "@testing-library/jest-dom/vitest";
 vi.mock("@chakra-ui/react", () => ({
   Heading: ({ children }: { children: React.ReactNode }) => <h1>{children}</h1>,
   Text: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
-  VStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  HStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Stack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 vi.mock("../components/StatementUploader", () => ({

@@ -4,12 +4,14 @@ import {
   Box,
   Button,
   ColorSwatch,
+  Flex,
   HStack,
   Progress,
   Stack,
   Text,
 } from "@chakra-ui/react";
 import { Label, Pie, PieChart, Tooltip } from "recharts";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { generateColorByString } from "@/shared/utils/color";
 import type { CategoryTotal } from "../../../../convex/lib/creditCardReport";
 import { categoryLabel, formatCents } from "../utils/creditCard";
@@ -68,19 +70,10 @@ export default function StatementCategoryChart({
     onSelectCategory?.(category === selectedCategory ? undefined : category);
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-      h="full"
-    >
+    <Panel h="full">
       <HStack justify="space-between" align="flex-start" mb={4} gap={3}>
         <Stack gap={0.5}>
-          <Text fontSize="lg" fontWeight="bold">
-            Spending by category
-          </Text>
+          <PanelTitle>Spending by category</PanelTitle>
           {subtitle && (
             <Text fontSize="sm" color="fg.muted">
               {subtitle}
@@ -102,7 +95,7 @@ export default function StatementCategoryChart({
           {emptyMessage}
         </Box>
       ) : (
-        <Stack direction={{ base: "column", md: "row" }} gap={4} align="center">
+        <Flex wrap="wrap" gap={4} align="center">
           <Chart.Root boxSize="220px" flexShrink={0} chart={chart} mx="auto">
             <PieChart responsive>
               <Tooltip
@@ -146,8 +139,9 @@ export default function StatementCategoryChart({
           <Stack
             as="ul"
             aria-label="Categories"
-            flex={1}
-            w="full"
+            // Moves below the chart when the panel is too narrow for both.
+            flex="1 1 16rem"
+            minW={0}
             gap={onSelectCategory ? 1 : 2}
             maxH={onSelectCategory ? "320px" : undefined}
             overflowY={onSelectCategory ? "auto" : undefined}
@@ -215,8 +209,8 @@ export default function StatementCategoryChart({
               );
             })}
           </Stack>
-        </Stack>
+        </Flex>
       )}
-    </Box>
+    </Panel>
   );
 }

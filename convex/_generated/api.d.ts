@@ -16,12 +16,16 @@ import type * as creditCardStatementsActions from "../creditCardStatementsAction
 import type * as expenses from "../expenses.js";
 import type * as expensesfiles from "../expensesfiles.js";
 import type * as http from "../http.js";
+import type * as insights from "../insights.js";
+import type * as insightsActions from "../insightsActions.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_creditCardExtraction from "../lib/creditCardExtraction.js";
 import type * as lib_creditCardReport from "../lib/creditCardReport.js";
 import type * as lib_creditCardRules from "../lib/creditCardRules.js";
 import type * as lib_creditCardValidators from "../lib/creditCardValidators.js";
 import type * as lib_expenseFileRules from "../lib/expenseFileRules.js";
+import type * as lib_yearInsights from "../lib/yearInsights.js";
+import type * as lib_yearInsightsValidators from "../lib/yearInsightsValidators.js";
 import type * as users from "../users.js";
 
 import type {
@@ -39,12 +43,16 @@ declare const fullApi: ApiFromModules<{
   expenses: typeof expenses;
   expensesfiles: typeof expensesfiles;
   http: typeof http;
+  insights: typeof insights;
+  insightsActions: typeof insightsActions;
   "lib/auth": typeof lib_auth;
   "lib/creditCardExtraction": typeof lib_creditCardExtraction;
   "lib/creditCardReport": typeof lib_creditCardReport;
   "lib/creditCardRules": typeof lib_creditCardRules;
   "lib/creditCardValidators": typeof lib_creditCardValidators;
   "lib/expenseFileRules": typeof lib_expenseFileRules;
+  "lib/yearInsights": typeof lib_yearInsights;
+  "lib/yearInsightsValidators": typeof lib_yearInsightsValidators;
   users: typeof users;
 }>;
 
