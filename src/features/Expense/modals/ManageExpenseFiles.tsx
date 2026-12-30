@@ -52,7 +52,6 @@ export default function ManageExpenseFiles({
           aria-label="Manage Expense Files"
           title="Manage Expense Files"
           variant="ghost"
-          colorPalette="blue"
         >
           <IconArchiveFilled />
         </IconButton>

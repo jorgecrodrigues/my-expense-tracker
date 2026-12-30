@@ -128,7 +128,7 @@ export default function CreateOrEditExpenseDialog(
             <IconEdit />
           </IconButton>
         ) : (
-          <Button variant="surface" colorPalette="green" size="sm">
+          <Button size="sm">
             Add Expense <IconPlus />
           </Button>
         )}
@@ -269,7 +269,6 @@ export default function CreateOrEditExpenseDialog(
               <Button
                 type="submit"
                 variant="solid"
-                colorPalette={expense ? "blue" : "green"}
               >
                 {expense ? "Save Changes" : "Add Expense"}
               </Button>

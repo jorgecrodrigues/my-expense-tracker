@@ -88,7 +88,7 @@ export default function StatementReportPage() {
       <Box>{backButton}</Box>
       <Stack gap={1}>
         <HStack gap={3} wrap="wrap">
-          <Heading>
+          <Heading as="h1" size={{ base: "2xl", md: "3xl" }} letterSpacing="tight">
             {issuerLabel(statement.issuer)}{" "}
             {formatReferenceMonth(statement.referenceMonth)}
           </Heading>

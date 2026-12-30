@@ -22,6 +22,7 @@ import {
   IconSparkles,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
+import Panel from "@/shared/components/Panel";
 import { pageStaggerSlideLeftCompact } from "@/shared/animation/chakraMotion";
 import { BrandIcon } from "@/shared/components/icons/BrandIcon";
 
@@ -55,7 +56,7 @@ const FEATURES: { icon: TablerIcon; title: string; description: string }[] = [
 function SectionTitle({ icon, children }: { icon: TablerIcon; children: string }) {
   return (
     <HStack gap={3} align="center">
-      <Icon as={icon} boxSize={6} color="green.fg" flexShrink={0} />
+      <Icon as={icon} boxSize={6} color="brand.fg" flexShrink={0} />
       <Card.Title textStyle="lg">{children}</Card.Title>
     </HStack>
   );
@@ -65,17 +66,13 @@ export default function AboutPage() {
   return (
     <Container maxW="3xl" py={{ base: 2, md: 4 }} px={{ base: 0, sm: 4 }}>
       <VStack align="stretch" gap={{ base: 6, md: 8 }}>
-        <Box
-          borderRadius="xl"
+        <Panel
           px={{ base: 5, md: 8 }}
           py={{ base: 8, md: 10 }}
-          bg="bg.panel"
           bgGradient="to-br"
-          gradientFrom="green.500/15"
+          gradientFrom="brand.500/15"
           gradientVia="bg.panel"
-          gradientTo="teal.600/15"
-          borderWidth="1px"
-          borderColor="border.subtle"
+          gradientTo="brand.600/15"
           {...pageStaggerSlideLeftCompact(0)}
         >
           <VStack align="flex-start" gap={4}>
@@ -96,11 +93,11 @@ export default function AboutPage() {
               </Text>
             </VStack>
           </VStack>
-        </Box>
+        </Panel>
 
         <Card.Root
           variant="outline"
-          borderRadius="xl"
+          borderRadius="2xl"
           {...pageStaggerSlideLeftCompact(55)}
         >
           <Card.Header pb={4}>
@@ -116,8 +113,8 @@ export default function AboutPage() {
                     align="center"
                     justify="center"
                     borderRadius="lg"
-                    bg="green.subtle"
-                    color="green.fg"
+                    bg="brand.subtle"
+                    color="brand.fg"
                   >
                     <Icon as={feature.icon} boxSize={5} />
                   </Flex>
@@ -138,7 +135,7 @@ export default function AboutPage() {
         <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
           <Card.Root
             variant="outline"
-            borderRadius="xl"
+            borderRadius="2xl"
             {...pageStaggerSlideLeftCompact(110)}
           >
             <Card.Header pb={2}>
@@ -156,7 +153,7 @@ export default function AboutPage() {
 
           <Card.Root
             variant="outline"
-            borderRadius="xl"
+            borderRadius="2xl"
             {...pageStaggerSlideLeftCompact(165)}
           >
             <Card.Header pb={2}>
@@ -175,7 +172,7 @@ export default function AboutPage() {
 
         <Card.Root
           variant="outline"
-          borderRadius="xl"
+          borderRadius="2xl"
           bg="bg.panel"
           {...pageStaggerSlideLeftCompact(220)}
         >
@@ -189,7 +186,7 @@ export default function AboutPage() {
             </Text>
             <Link
               href={`mailto:${CONTACT_EMAIL}`}
-              colorPalette="green"
+              colorPalette="brand"
               fontWeight="medium"
             >
               {CONTACT_EMAIL}

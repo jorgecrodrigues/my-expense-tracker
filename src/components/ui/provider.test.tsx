@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
-const { defaultSystemStub, lastChakraValue, colorModePropsSpy } = vi.hoisted(
+const { systemStub, lastChakraValue, colorModePropsSpy } = vi.hoisted(
   () => ({
-    defaultSystemStub: { __type: "defaultSystem" },
+    systemStub: { __type: "system" },
     lastChakraValue: { current: null as unknown },
     colorModePropsSpy: vi.fn(),
   }),
@@ -22,8 +22,9 @@ vi.mock("@chakra-ui/react", () => ({
     lastChakraValue.current = value;
     return <div data-testid="chakra-provider">{children}</div>;
   },
-  defaultSystem: defaultSystemStub,
 }));
+
+vi.mock("./theme", () => ({ system: systemStub }));
 
 vi.mock("./color-mode", () => ({
   ColorModeProvider: (props: Record<string, unknown>) => {
@@ -45,7 +46,7 @@ afterEach(() => {
 });
 
 describe("Provider", () => {
-  it("passes defaultSystem to ChakraProvider and renders children inside ColorModeProvider", () => {
+  it("passes the app theme to ChakraProvider and renders children inside ColorModeProvider", () => {
     render(
       <Provider>
         <span>App content</span>
@@ -53,7 +54,7 @@ describe("Provider", () => {
     );
 
     expect(screen.getByTestId("chakra-provider")).toBeInTheDocument();
-    expect(lastChakraValue.current).toBe(defaultSystemStub);
+    expect(lastChakraValue.current).toBe(systemStub);
     expect(screen.getByTestId("color-mode-provider")).toBeInTheDocument();
     expect(screen.getByText("App content")).toBeInTheDocument();
   });

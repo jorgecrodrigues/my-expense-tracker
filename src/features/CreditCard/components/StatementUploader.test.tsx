@@ -30,6 +30,7 @@ vi.mock("@chakra-ui/react", () => {
   );
   return {
     Box: Div,
+    Heading: Div,
     HStack: Div,
     Stack: Div,
     Icon: () => null,

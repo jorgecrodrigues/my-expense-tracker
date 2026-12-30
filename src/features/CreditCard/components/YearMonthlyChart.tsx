@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, HStack, Stack, Text } from "@chakra-ui/react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import MonthlyStackedBarChart from "@/features/Dashboard/components/MonthlyStackedBarChart";
 import OptionToggle from "@/shared/components/OptionToggle";
 import type { YearReport } from "../../../../convex/lib/creditCardReport";
@@ -61,19 +62,10 @@ export default function YearMonthlyChart({
     onSelectMonth(monthIndex === selectedMonthIndex ? undefined : monthIndex);
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-      h="full"
-    >
+    <Panel h="full" display="flex" flexDirection="column">
       <HStack justify="space-between" align="flex-start" wrap="wrap" gap={3} mb={4}>
         <Stack gap={0.5}>
-          <Text fontSize="lg" fontWeight="bold">
-            Monthly overview · {report.year}
-          </Text>
+          <PanelTitle>Monthly overview · {report.year}</PanelTitle>
           <Text fontSize="sm" color="fg.muted">
             {selectedCategory && `${categoryLabel(selectedCategory)} · `}
             Year total {formatCents(report.totalSpentCents)} · Monthly average{" "}
@@ -97,6 +89,7 @@ export default function YearMonthlyChart({
       ) : (
         <>
           <MonthlyStackedBarChart
+            fill
             data={chart.data}
             series={chart.series}
             selectedMonthIndex={selectedMonthIndex}
@@ -109,6 +102,6 @@ export default function YearMonthlyChart({
           </Text>
         </>
       )}
-    </Box>
+    </Panel>
   );
 }

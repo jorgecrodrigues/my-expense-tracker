@@ -1,7 +1,14 @@
 import { Badge, HStack, Progress, SimpleGrid, Stat, Text } from "@chakra-ui/react";
+import {
+  IconChartLine,
+  IconChartPie,
+  IconPercentage,
+  IconWallet,
+  IconWorld,
+} from "@tabler/icons-react";
+import StatCard from "@/shared/components/StatCard";
 import { percentChange } from "@/features/Dashboard/utils/dashboardMetrics";
 import type { YearReport } from "../../../../convex/lib/creditCardReport";
-import { ReportCard } from "./ReportSummaryCards";
 import {
   formatCents,
   formatReferenceMonth,
@@ -60,7 +67,7 @@ export default function YearSummaryCards({
 
   return (
     <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-      <ReportCard label="Total spent">
+      <StatCard label="Total spent" icon={IconWallet} tone="brand">
         <Stat.ValueText>{formatCents(period.totalSpentCents)}</Stat.ValueText>
         <Stat.HelpText>
           {period.statementCount}{" "}
@@ -76,10 +83,10 @@ export default function YearSummaryCards({
             previousCents={report.months[monthIndex - 1]?.totalSpentCents ?? 0}
           />
         )}
-      </ReportCard>
+      </StatCard>
 
       {month ? (
-        <ReportCard label="Share of the year">
+        <StatCard label="Share of the year" icon={IconChartPie} tone="purple">
           <Stat.ValueText>{yearShare}%</Stat.ValueText>
           <Stat.HelpText>
             of {formatCents(report.totalSpentCents)} in {report.year}
@@ -89,24 +96,24 @@ export default function YearSummaryCards({
               <Progress.Range borderRadius="full" />
             </Progress.Track>
           </Progress.Root>
-        </ReportCard>
+        </StatCard>
       ) : (
-        <ReportCard label="Monthly average">
+        <StatCard label="Monthly average" icon={IconChartLine} tone="blue">
           <Stat.ValueText>{formatCents(stats?.averageCents ?? 0)}</Stat.ValueText>
           <Stat.HelpText>
             {stats
               ? `Peak ${formatReferenceMonth(stats.peak.month)}: ${formatCents(stats.peak.totalSpentCents)}`
               : "No spending this year"}
           </Stat.HelpText>
-        </ReportCard>
+        </StatCard>
       )}
 
-      <ReportCard label="International">
+      <StatCard label="International" icon={IconWorld} tone="blue">
         <Stat.ValueText>{formatCents(period.internationalCents)}</Stat.ValueText>
         <Stat.HelpText>{formatCents(period.iofCents)} in IOF</Stat.HelpText>
-      </ReportCard>
+      </StatCard>
 
-      <ReportCard label="Fees and interest">
+      <StatCard label="Fees and interest" icon={IconPercentage} tone="red">
         <Stat.ValueText color={charges > 0 ? "fg.error" : undefined}>
           {formatCents(charges)}
         </Stat.ValueText>
@@ -114,7 +121,7 @@ export default function YearSummaryCards({
           Fees {formatCents(period.feesCents)} · Interest{" "}
           {formatCents(period.interestCents)}
         </Stat.HelpText>
-      </ReportCard>
+      </StatCard>
     </SimpleGrid>
   );
 }

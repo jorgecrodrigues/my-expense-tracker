@@ -53,6 +53,13 @@ beforeEach(() => {
 });
 
 describe("Header", () => {
+  it("offers the light and dark theme toggle", () => {
+    renderWithChakra(<Header />);
+    expect(
+      screen.getByRole("button", { name: "Toggle color mode" }),
+    ).toBeInTheDocument();
+  });
+
   it("renders the app title and tagline", () => {
     renderWithChakra(<Header />);
     expect(screen.getByText("My Expense Tracker")).toBeInTheDocument();
@@ -84,7 +91,7 @@ describe("Header", () => {
     viewer = { name: "Ada Lovelace", email: "ada@example.com" };
     renderWithChakra(<Header />);
 
-    const menuTrigger = screen.getAllByRole("button")[0];
+    const menuTrigger = screen.getByRole("button", { name: /ada lovelace/i });
     await user.click(menuTrigger);
 
     const signOutBtn = await screen.findByRole("button", { name: /sign out/i });

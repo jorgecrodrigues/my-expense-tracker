@@ -50,6 +50,14 @@ vi.mock("wouter", () => ({
 }));
 
 vi.mock("@tabler/icons-react", () => ({
+  IconCalendarDue: () => <span />,
+  IconChartLine: () => <span />,
+  IconChartPie: () => <span />,
+  IconCreditCard: () => <span />,
+  IconPercentage: () => <span />,
+  IconReceipt: () => <span />,
+  IconWallet: () => <span />,
+  IconWorld: () => <span />,
   IconArrowLeft: () => <span />,
   IconRefresh: () => <span />,
   IconSparkles: () => <span />,

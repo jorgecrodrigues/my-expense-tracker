@@ -1,4 +1,5 @@
 import { Box, HStack, Stack, Table, Text } from "@chakra-ui/react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import type { InstallmentItem } from "../../../../convex/lib/creditCardReport";
 import useIsMobile from "@/shared/hooks/useIsMobile";
 import { formatCents } from "../utils/creditCard";
@@ -11,17 +12,10 @@ export default function InstallmentsTable({
   const isMobile = useIsMobile();
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-      h="full"
-    >
-      <Text fontSize="lg" fontWeight="bold" mb={4}>
-        Installments
-      </Text>
+    <Panel h="full">
+      <Box mb={4}>
+        <PanelTitle>Installments</PanelTitle>
+      </Box>
       {installments.length === 0 ? (
         <Text fontSize="sm" color="fg.muted">
           No installment purchases in this statement.
@@ -93,6 +87,6 @@ export default function InstallmentsTable({
           </Table.Root>
         </Table.ScrollArea>
       )}
-    </Box>
+    </Panel>
   );
 }

@@ -9,9 +9,9 @@ import {
 } from "@chakra-ui/react";
 import { formatMonthPickerValue, parseMonthPickerValue } from "../utils/monthPickerValue";
 import {
-  IconCalendarMinus,
   IconCalendarMonth,
-  IconCalendarPlus,
+  IconChevronLeft,
+  IconChevronRight,
 } from "@tabler/icons-react";
 
 interface CustomMonthPickerProps extends DatePickerRootProps {
@@ -40,11 +40,21 @@ export default function CustomMonthPicker({
         as={DatePicker.Control}
         startAddon={
           <>
-            <IconButton variant="ghost" size="sm" onClick={onPreviousMonth}>
-              <IconCalendarMinus />
+            <IconButton
+              aria-label="Previous month"
+              variant="ghost"
+              size="sm"
+              onClick={onPreviousMonth}
+            >
+              <IconChevronLeft />
             </IconButton>
-            <IconButton variant="ghost" size="sm" onClick={onNextMonth}>
-              <IconCalendarPlus />
+            <IconButton
+              aria-label="Next month"
+              variant="ghost"
+              size="sm"
+              onClick={onNextMonth}
+            >
+              <IconChevronRight />
             </IconButton>
           </>
         }

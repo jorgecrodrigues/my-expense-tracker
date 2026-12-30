@@ -25,6 +25,7 @@ import {
   IconCheck,
   IconSearch,
 } from "@tabler/icons-react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { toaster } from "@/components/ui/toaster";
@@ -119,7 +120,7 @@ function BillStatus({
       <IconButton
         size={{ base: "xs", md: "2xs" }}
         variant="ghost"
-        colorPalette={paid ? "gray" : "green"}
+        colorPalette={paid ? "gray" : "brand"}
         aria-label={`Mark ${expense.name} as ${paid ? "unpaid" : "paid"}`}
         title={paid ? "Mark as unpaid" : "Mark as paid"}
         loading={updating}
@@ -532,13 +533,7 @@ export default function BillsTable({
   const selectedPaid = selectedRows.length - selectedUnpaid;
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-    >
+    <Panel>
       <HStack
         justify="space-between"
         align="flex-start"
@@ -547,9 +542,7 @@ export default function BillsTable({
         mb={4}
       >
         <Stack gap={0.5}>
-          <Text fontSize="lg" fontWeight="bold">
-            Bills
-          </Text>
+          <PanelTitle>Bills</PanelTitle>
           <Text fontSize="sm" color="fg.muted">
             {monthLabel}
           </Text>
@@ -618,7 +611,6 @@ export default function BillsTable({
           <HStack gap={2}>
             <Button
               size="xs"
-              colorPalette="green"
               loading={isBulkUpdating}
               disabled={selectedUnpaid === 0}
               onClick={() => updateSelected(true)}
@@ -882,6 +874,6 @@ export default function BillsTable({
           </Table.Root>
         </Table.ScrollArea>
       )}
-    </Box>
+    </Panel>
   );
 }

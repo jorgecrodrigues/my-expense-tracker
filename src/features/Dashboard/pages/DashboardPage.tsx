@@ -1,14 +1,12 @@
 import React from "react";
 import {
   Box,
-  Heading,
-  HStack,
   parseDate,
   SimpleGrid,
   Stack,
-  Text,
   type DatePickerValueChangeDetails,
 } from "@chakra-ui/react";
+import PageHeader from "@/shared/components/PageHeader";
 import CustomMonthPicker from "@/shared/components/CustomMonthPicker";
 import useDashboardRoute from "@/features/Dashboard/hooks/useDashboardRoute";
 import useDashboardExpenses from "@/features/Dashboard/hooks/useDashboardExpenses";
@@ -79,19 +77,17 @@ export default function DashboardPage() {
 
   return (
     <Stack gap={6}>
-      <HStack gap="md" justify="space-between" align="flex-end" wrap="wrap">
-        <Stack gap={1}>
-          <Heading>Dashboard</Heading>
-          <Text color="fg.muted">Overview of your bills for {monthLabel}</Text>
-        </Stack>
+      <PageHeader
+        title="Dashboard"
+        description={`Overview of your bills for ${monthLabel}`}
+      >
         <CustomMonthPicker
-          size="xl"
           value={[parseDate(date)]}
           onPreviousMonth={() => goToMonth(year, monthIndex - 1)}
           onNextMonth={() => goToMonth(year, monthIndex + 1)}
           onValueChange={handleDateChange}
         />
-      </HStack>
+      </PageHeader>
 
       <SummaryCards
         current={data?.currentTotals}

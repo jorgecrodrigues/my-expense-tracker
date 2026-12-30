@@ -238,9 +238,9 @@ export default function BankAccountsList() {
               fontWeight="bold"
               textAlign="left"
             >
-              <Text color="fg.accent" fontSize="md" fontWeight="bold">
+              <Text color="brand.fg" fontSize="md" fontWeight="bold">
                 Total Balance:
-                <Text as="span" ml={2} color="fg.accent">
+                <Text as="span" ml={2} color="brand.fg">
                   {(totalBalance ?? 0).toLocaleString("pt-BR", {
                     style: "currency",
                     currency: "BRL",

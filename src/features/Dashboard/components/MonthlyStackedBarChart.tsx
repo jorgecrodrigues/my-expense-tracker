@@ -29,6 +29,8 @@ interface MonthlyStackedBarChartProps {
   onSelectMonth?: (monthIndex: number) => void;
   showLegend?: boolean;
   height?: number;
+  /** Grows past `height` to fill a flex column parent. */
+  fill?: boolean;
 }
 
 type ChartRow = { month: string } & Record<string, number | string>;
@@ -40,6 +42,7 @@ export default function MonthlyStackedBarChart({
   onSelectMonth,
   showLegend = true,
   height = 300,
+  fill = false,
 }: MonthlyStackedBarChartProps) {
   const rows: ChartRow[] = React.useMemo(
     () =>
@@ -77,7 +80,11 @@ export default function MonthlyStackedBarChart({
       : undefined;
 
   return (
-    <Chart.Root h={height} w="full" chart={chart}>
+    <Chart.Root
+      {...(fill ? { flex: `1 1 ${height}px`, minH: height } : { h: height })}
+      w="full"
+      chart={chart}
+    >
       <BarChart data={chart.data} barCategoryGap="18%" responsive>
         <CartesianGrid
           stroke={chart.color("border.muted")}
@@ -126,9 +133,13 @@ export default function MonthlyStackedBarChart({
             strokeDasharray="4 4"
             label={{
               value: `Avg ${formatBRL(average, true)}`,
-              position: "insideTopRight",
+              position: "insideBottomRight",
               fill: chart.color("fg.muted"),
               fontSize: 11,
+              // Outline that keeps the text readable over the bars.
+              stroke: chart.color("bg.panel"),
+              strokeWidth: 4,
+              paintOrder: "stroke",
             }}
           />
         )}

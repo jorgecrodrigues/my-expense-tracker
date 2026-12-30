@@ -5,7 +5,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("@chakra-ui/react", () => ({
-  VStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  HStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Stack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Heading: ({ children }: { children: React.ReactNode }) => (
     <h1>{children}</h1>
   ),
