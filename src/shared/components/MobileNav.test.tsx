@@ -13,9 +13,9 @@ vi.mock("wouter", () => ({
 }));
 
 vi.mock("@tabler/icons-react", () => ({
+  IconChartHistogram: () => <span data-icon="insights" />,
   IconCreditCard: () => <span data-icon="credit-card" />,
   IconDashboard: () => <span data-icon="dashboard" />,
-  IconHome: () => <span data-icon="home" />,
   IconInfoCircle: () => <span data-icon="info" />,
   IconReceipt: () => <span data-icon="receipt" />,
 }));
@@ -42,10 +42,10 @@ describe("MobileNav", () => {
       screen.getByRole("navigation", { name: "Mobile navigation" }),
     ).toBeInTheDocument();
     for (const label of [
-      "Home",
       "Dashboard",
       "Expenses",
       "Credit Card",
+      "Insights",
       "About",
     ]) {
       expect(

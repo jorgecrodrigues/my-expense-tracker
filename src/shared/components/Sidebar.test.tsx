@@ -15,9 +15,9 @@ vi.mock("wouter", () => ({
 vi.mock("@tabler/icons-react", () => ({
   IconBuildingBank: () => <span data-icon="bank" />,
   IconChevronRight: () => <span data-icon="chevron" />,
+  IconChartHistogram: () => <span data-icon="insights" />,
   IconCreditCard: () => <span data-icon="credit-card" />,
   IconDashboard: () => <span data-icon="dashboard" />,
-  IconHome: () => <span data-icon="home" />,
   IconInfoCircle: () => <span data-icon="info" />,
   IconReceipt: () => <span data-icon="receipt" />,
 }));
@@ -57,7 +57,6 @@ describe("Sidebar", () => {
   it("shows the Menu heading and all nav labels when expanded", () => {
     renderWithChakra(<Sidebar />);
     expect(screen.getByText("Menu")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /home/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /expenses/i })).toBeInTheDocument();
     expect(
@@ -86,7 +85,7 @@ describe("Sidebar", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("button", { name: /home/i })).not.toHaveAttribute(
+    expect(screen.getByRole("button", { name: /expenses/i })).not.toHaveAttribute(
       "aria-current",
     );
   });
@@ -110,10 +109,10 @@ describe("Sidebar", () => {
   });
 
   it.each([
-    ["Home", "/"],
     ["Dashboard", "/dashboard"],
     ["Expenses", "/expenses"],
     ["Credit Card", "/credit-card"],
+    ["Insights", "/insights"],
     ["About", "/about"],
   ])("calls navigate with %s when the item is clicked", async (label, path) => {
     const user = userEvent.setup();
