@@ -2,7 +2,6 @@ import React from "react";
 import {
   Box,
   Button,
-  Card,
   Flex,
   Heading,
   HStack,
@@ -14,71 +13,13 @@ import {
   useOauth,
   useSignInWithGithub,
 } from "@convex-dev/auth/methods/github/react";
-import {
-  IconBrandGithub,
-  IconChartBar,
-  IconCreditCard,
-  IconReceipt2,
-  type Icon as TablerIcon,
-} from "@tabler/icons-react";
+import { IconBrandGithub, IconLock } from "@tabler/icons-react";
+import { ColorModeButton, DarkMode } from "@/components/ui/color-mode";
 import { BrandIcon } from "@/shared/components/icons/BrandIcon";
 import { pageStaggerEnter } from "@/shared/animation/chakraMotion";
 import { toaster } from "@/components/ui/toaster";
+import SignInPreview from "../components/SignInPreview";
 import { api } from "../../../../convex/_generated/api";
-
-const FEATURES: { icon: TablerIcon; title: string; description: string }[] = [
-  {
-    icon: IconChartBar,
-    title: "Dashboard",
-    description: "See your spending by month, year and category.",
-  },
-  {
-    icon: IconReceipt2,
-    title: "Expenses & bills",
-    description: "Keep track of what's due and what's already paid.",
-  },
-  {
-    icon: IconCreditCard,
-    title: "Credit card statements",
-    description: "Upload Nubank or Inter PDFs and review every purchase.",
-  },
-];
-
-function FeatureList() {
-  return (
-    <Stack as="ul" gap={{ base: 4, md: 5 }} listStyleType="none">
-      {FEATURES.map((feature, index) => (
-        <HStack
-          as="li"
-          key={feature.title}
-          gap={3}
-          align="flex-start"
-          {...pageStaggerEnter(400 + index * 100)}
-        >
-          <Flex
-            boxSize={9}
-            flexShrink={0}
-            align="center"
-            justify="center"
-            borderRadius="lg"
-            bg="brand.subtle"
-            color="brand.fg"
-          >
-            <Icon as={feature.icon} boxSize={5} />
-          </Flex>
-          <Box>
-            <Text fontSize="sm" fontWeight="semibold">
-              {feature.title}
-            </Text>
-            <Text fontSize="sm" color="fg.muted">
-              {feature.description}
-            </Text>
-          </Box>
-        </HStack>
-      ))}
-    </Stack>
-  );
-}
 
 function oauthFlowErrorMessage(
   error: "ACCESS_DENIED" | "EXPIRED" | "INVALID_FLOW" | "OTHER_ERROR",
@@ -136,112 +77,111 @@ export default function SignIn() {
     <Flex
       as="main"
       minH="100dvh"
-      direction="column"
-      justify="center"
-      pt="env(safe-area-inset-top)"
-      pb="env(safe-area-inset-bottom)"
-      bgGradient={{ md: "to-br" }}
-      gradientFrom="brand.500/25"
-      gradientVia="bg"
-      gradientTo="brand.700/25"
+      direction={{ base: "column", lg: "row" }}
+      bg="bg.panel"
     >
-      <Flex
-        w="full"
-        maxW="6xl"
-        mx="auto"
-        direction={{ base: "column", md: "row" }}
-        align={{ md: "center" }}
-      >
+      {/* The brand side keeps its dark green in both themes. */}
+      <DarkMode>
         <Flex
-          flex={{ md: "1" }}
+          flex={{ base: "1", lg: "1.15" }}
           direction="column"
-          justify="center"
           align="center"
-          px={{ base: 6, md: 12 }}
-          pt={{ base: 10, md: 12 }}
-          pb={{ base: 8, md: 12 }}
-          textAlign={{ base: "center", md: "start" }}
+          justify="center"
+          overflow="hidden"
+          color="fg"
+          bg="brand.950"
+          bgImage="radial-gradient(ellipse 90% 70% at 15% 0%, {colors.brand.700}, transparent)"
+          px={{ base: 6, lg: 16, xl: 20 }}
+          pt={{ base: "calc(1.5rem + env(safe-area-inset-top, 0px))", lg: 12 }}
+          pb={{ base: 14, lg: 12 }}
+        >
+          <Stack w="full" maxW="md" gap={{ base: 7, lg: 12 }}>
+            <Stack gap={{ base: 5, lg: 8 }}>
+              <HStack gap={3}>
+                <BrandIcon boxSize={{ base: 9, lg: 10 }} />
+                <Heading as="h1" size="md" fontWeight="semibold">
+                  My Expense Tracker
+                </Heading>
+              </HStack>
+              <Stack gap={3}>
+                <Text
+                  fontSize={{ base: "3xl", lg: "5xl" }}
+                  fontWeight="semibold"
+                  letterSpacing="tight"
+                  lineHeight="1.1"
+                  textWrap="balance"
+                >
+                  Know where your money goes
+                </Text>
+                <Text
+                  color="brand.100"
+                  fontSize={{ base: "md", lg: "lg" }}
+                  textWrap="pretty"
+                >
+                  Bills, credit card statements and yearly trends in one place.
+                </Text>
+              </Stack>
+            </Stack>
+            <SignInPreview />
+          </Stack>
+        </Flex>
+      </DarkMode>
+
+      <Flex
+        flex={{ base: "none", lg: "1" }}
+        direction="column"
+        position="relative"
+        bg="bg.panel"
+        // On small screens this is a sheet that slides over the brand side.
+        mt={{ base: -6, lg: 0 }}
+        borderTopRadius={{ base: "3xl", lg: "none" }}
+        px={{ base: 6, lg: 12 }}
+        pb="env(safe-area-inset-bottom, 0px)"
+      >
+        <Box position="absolute" top={4} right={4}>
+          <ColorModeButton borderRadius="full" />
+        </Box>
+        <Flex
+          flex="1"
+          align="center"
+          justify="center"
+          pt={{ base: 7, lg: 16 }}
+          pb={{ base: 9, lg: 16 }}
         >
           <Stack
             w="full"
-            maxW="md"
-            gap={10}
-            align={{ base: "center", md: "flex-start" }}
+            maxW={{ base: "md", lg: "sm" }}
+            gap={{ base: 6, lg: 7 }}
+            {...pageStaggerEnter(100)}
           >
-            <Stack gap={3} align={{ base: "center", md: "flex-start" }}>
-              <BrandIcon
-                boxSize={{ base: 14, md: 16 }}
-                {...pageStaggerEnter(0)}
-              />
+            <Stack gap={2} pr={{ base: 10, lg: 0 }}>
               <Heading
-                as="h1"
-                size={{ base: "2xl", md: "4xl" }}
+                as="h2"
+                size={{ base: "xl", lg: "3xl" }}
                 letterSpacing="tight"
-                {...pageStaggerEnter(100)}
               >
-                My Expense Tracker
+                Sign in to your account
               </Heading>
-              <Text
-                color="fg.muted"
-                fontSize={{ base: "sm", md: "lg" }}
-                {...pageStaggerEnter(200)}
-              >
-                See where your money goes, month by month and category by
-                category.
+              <Text color="fg.muted">
+                Use your GitHub account to sign in and manage your expenses.
               </Text>
             </Stack>
-            <Box hideBelow="md">
-              <FeatureList />
-            </Box>
+            <Button
+              size="xl"
+              w="full"
+              borderRadius="xl"
+              onClick={handleSignIn}
+              loading={signingIn}
+              loadingText="Redirecting to GitHub..."
+            >
+              <IconBrandGithub />
+              Sign in with GitHub
+            </Button>
+            <HStack gap={2} color="fg.muted" fontSize="sm">
+              <Icon as={IconLock} boxSize={4} flexShrink={0} />
+              <Text>Your data stays private to your account.</Text>
+            </HStack>
           </Stack>
-        </Flex>
-
-        <Flex
-          flex={{ md: "1" }}
-          direction="column"
-          align="center"
-          justify={{ base: "flex-start", md: "center" }}
-          gap={8}
-          px={{ base: 4, md: 12 }}
-          pt={{ md: 12 }}
-          pb={{ base: 10, md: 12 }}
-        >
-          <Card.Root
-            w="full"
-            maxW="sm"
-            variant="outline"
-            borderRadius="2xl"
-            boxShadow="panel"
-            {...pageStaggerEnter(300)}
-          >
-            <Card.Body gap={5} p={{ base: 5, md: 6 }}>
-              <Stack gap={1} textAlign="center">
-                <Heading as="h2" size="lg">
-                  Sign in to your account
-                </Heading>
-                <Text fontSize="sm" color="fg.muted">
-                  Use your GitHub account to sign in and manage your expenses.
-                </Text>
-              </Stack>
-              <Button
-                size="lg"
-                w="full"
-                onClick={handleSignIn}
-                loading={signingIn}
-                loadingText="Redirecting to GitHub..."
-              >
-                <IconBrandGithub />
-                Sign in with GitHub
-              </Button>
-              <Text fontSize="xs" color="fg.subtle" textAlign="center">
-                Your data stays private to your account.
-              </Text>
-            </Card.Body>
-          </Card.Root>
-
-          <Box hideFrom="md" w="full" maxW="sm" px={1}>
-            <FeatureList />
-          </Box>
         </Flex>
       </Flex>
     </Flex>
