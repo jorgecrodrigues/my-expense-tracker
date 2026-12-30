@@ -1,10 +1,11 @@
-import { Box, HStack, Progress, Stack, Text } from "@chakra-ui/react";
+import { Box, HStack, Progress, Text } from "@chakra-ui/react";
 import {
   categoryLabel,
   formatCents,
 } from "@/features/CreditCard/utils/creditCard";
 import type { CategoryTrend } from "../../../../convex/lib/yearInsights";
 import InsightsPanel, { ChangeBadge } from "./InsightsPanel";
+import LimitedList from "./LimitedList";
 
 export default function CategoryTrends({
   title,
@@ -21,45 +22,60 @@ export default function CategoryTrends({
   return (
     <InsightsPanel
       title={title}
-      subtitle="Change compares the monthly average of the first and second halves of the year."
+      subtitle="Monthly average in the first and second halves of the year."
     >
       {positive.length === 0 ? (
         <Text fontSize="sm" color="fg.muted">
           {emptyMessage}
         </Text>
       ) : (
-        <Stack as="ul" gap={3} listStyleType="none">
-          {positive.map((item) => {
+        <LimitedList items={positive} label={title.toLowerCase()}>
+          {(item) => {
             const percent = Math.round((item.totalCents / total) * 100);
+            const name = categoryLabel(item.category);
+            const hasTrend =
+              item.firstHalfAverageCents > 0 || item.secondHalfAverageCents > 0;
             return (
               <Box as="li" key={item.category}>
-                <HStack justify="space-between" gap={2} mb={1}>
+                <HStack justify="space-between" gap={2}>
                   <Text fontSize="sm" fontWeight="medium" truncate>
-                    {categoryLabel(item.category)}
+                    {name}
                   </Text>
                   <HStack gap={2} flexShrink={0}>
-                    <ChangeBadge
-                      current={item.secondHalfAverageCents}
-                      previous={item.firstHalfAverageCents}
-                    />
                     <Text fontSize="sm" fontWeight="semibold">
                       {formatCents(item.totalCents)}
+                    </Text>
+                    <Text fontSize="xs" color="fg.muted" w="2.25rem" textAlign="right">
+                      {percent}%
                     </Text>
                   </HStack>
                 </HStack>
                 <Progress.Root
                   value={percent}
                   size="xs"
-                  aria-label={`${categoryLabel(item.category)}: ${percent}%`}
+                  my={1.5}
+                  aria-label={`${name}: ${percent}%`}
                 >
                   <Progress.Track borderRadius="full">
                     <Progress.Range borderRadius="full" />
                   </Progress.Track>
                 </Progress.Root>
+                {hasTrend && (
+                  <HStack gap={2} minH={5}>
+                    <Text fontSize="xs" color="fg.muted">
+                      {formatCents(item.firstHalfAverageCents)} →{" "}
+                      {formatCents(item.secondHalfAverageCents)} a month
+                    </Text>
+                    <ChangeBadge
+                      current={item.secondHalfAverageCents}
+                      previous={item.firstHalfAverageCents}
+                    />
+                  </HStack>
+                )}
               </Box>
             );
-          })}
-        </Stack>
+          }}
+        </LimitedList>
       )}
     </InsightsPanel>
   );

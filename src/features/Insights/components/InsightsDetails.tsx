@@ -1,4 +1,4 @@
-import { HStack, Stack, Text } from "@chakra-ui/react";
+import { HStack, Progress, Stack, Text } from "@chakra-ui/react";
 import { formatCents } from "@/features/CreditCard/utils/creditCard";
 import type { YearInsights } from "../../../../convex/lib/yearInsights";
 import InsightsPanel from "./InsightsPanel";
@@ -23,8 +23,9 @@ function Row({
 }
 
 export function CardCharges({ insights }: { insights: YearInsights }) {
+  const extraCents = insights.feesCents + insights.interestCents + insights.iofCents;
   return (
-    <InsightsPanel title="Card charges" subtitle="Fees, interest and other card costs.">
+    <InsightsPanel title="Card charges" subtitle={`${formatCents(extraCents)} in fees, interest and IOF.`}>
       <Stack gap={2}>
         <Row label="Bank fees" value={formatCents(insights.feesCents)} warn={insights.feesCents > 0} />
         <Row
@@ -45,13 +46,20 @@ export function CardCharges({ insights }: { insights: YearInsights }) {
 }
 
 export function BillPunctuality({ insights }: { insights: YearInsights }) {
+  const total = insights.paidCount + insights.unpaidCount;
+  const paidPercent = total > 0 ? Math.round((insights.paidCount / total) * 100) : 0;
   return (
     <InsightsPanel
       title="Bill payments"
       subtitle="Based on the date each bill was marked as paid."
     >
       <Stack gap={2}>
-        <Row label="Paid" value={String(insights.paidCount)} />
+        <Row label="Paid" value={`${insights.paidCount} of ${total}`} />
+        <Progress.Root value={paidPercent} size="xs" mb={1} aria-label="Bills paid">
+          <Progress.Track borderRadius="full">
+            <Progress.Range borderRadius="full" />
+          </Progress.Track>
+        </Progress.Root>
         <Row
           label="Marked paid after due date"
           value={String(insights.paidLateCount)}

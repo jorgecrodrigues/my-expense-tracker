@@ -1,4 +1,4 @@
-import { SimpleGrid, Stat } from "@chakra-ui/react";
+import { HStack, SimpleGrid, Stat, Text } from "@chakra-ui/react";
 import {
   IconChartLine,
   IconCreditCard,
@@ -11,14 +11,19 @@ import {
   formatReferenceMonth,
 } from "@/features/CreditCard/utils/creditCard";
 import type { YearInsights } from "../../../../convex/lib/yearInsights";
+import type { YearComparison } from "../utils/insights";
+import { ChangeBadge } from "./InsightsPanel";
 
 const share = (part: number, total: number) =>
   total > 0 ? `${Math.round((part / total) * 100)}% of total` : "No spending";
 
 export default function InsightsSummaryCards({
   insights,
+  comparison,
 }: {
   insights: YearInsights;
+  /** Same months of the previous year, when there are any to compare. */
+  comparison?: YearComparison | null;
 }) {
   const monthTotal = (month: string | null) =>
     insights.months.find((m) => m.month === month)?.totalCents ?? 0;
@@ -30,6 +35,19 @@ export default function InsightsSummaryCards({
         <Stat.HelpText>
           {insights.activeMonths} {insights.activeMonths === 1 ? "month" : "months"} with data
         </Stat.HelpText>
+        {comparison && (
+          <HStack gap={1.5} wrap="wrap">
+            <ChangeBadge
+              current={comparison.currentCents}
+              previous={comparison.previousCents}
+            />
+            <Text fontSize="xs" color="fg.muted">
+              vs the same{" "}
+              {comparison.months === 1 ? "month" : `${comparison.months} months`} of{" "}
+              {insights.year - 1}
+            </Text>
+          </HStack>
+        )}
       </StatCard>
       <StatCard label="Monthly average" icon={IconChartLine} tone="blue">
         <Stat.ValueText>{formatCents(insights.monthlyAverageCents)}</Stat.ValueText>
