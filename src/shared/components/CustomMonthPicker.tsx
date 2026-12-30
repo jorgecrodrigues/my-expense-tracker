@@ -8,11 +8,8 @@ import {
   type DatePickerRootProps,
 } from "@chakra-ui/react";
 import { formatMonthPickerValue, parseMonthPickerValue } from "../utils/monthPickerValue";
-import {
-  IconCalendarMonth,
-  IconChevronLeft,
-  IconChevronRight,
-} from "@tabler/icons-react";
+import { IconCalendarMonth } from "@tabler/icons-react";
+import PeriodStepper, { PERIOD_STEPPER_ADDON_PROPS } from "./PeriodStepper";
 
 interface CustomMonthPickerProps extends DatePickerRootProps {
   onPreviousMonth?: () => void;
@@ -39,25 +36,13 @@ export default function CustomMonthPicker({
       <InputGroup
         as={DatePicker.Control}
         startAddon={
-          <>
-            <IconButton
-              aria-label="Previous month"
-              variant="ghost"
-              size="sm"
-              onClick={onPreviousMonth}
-            >
-              <IconChevronLeft />
-            </IconButton>
-            <IconButton
-              aria-label="Next month"
-              variant="ghost"
-              size="sm"
-              onClick={onNextMonth}
-            >
-              <IconChevronRight />
-            </IconButton>
-          </>
+          <PeriodStepper
+            unit="month"
+            onPrevious={onPreviousMonth}
+            onNext={onNextMonth}
+          />
         }
+        startAddonProps={PERIOD_STEPPER_ADDON_PROPS}
         endElement={
           <DatePicker.IndicatorGroup>
             <DatePicker.Trigger asChild>
