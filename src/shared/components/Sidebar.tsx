@@ -73,19 +73,15 @@ export default function Sidebar() {
               onClick={() => navigate(item.path)}
               aria-current={active ? "page" : undefined}
               title={!isExpanded ? item.label : undefined}
-              borderLeftWidth={isExpanded ? "3px" : "0"}
-              borderLeftColor={
-                isExpanded && active ? "fg.accent" : "transparent"
-              }
-              bg={active ? "bg.muted" : "transparent"}
-              color={active ? "fg" : "fg.muted"}
+              bg={active ? "brand.subtle" : "transparent"}
+              color={active ? "brand.fg" : "fg.muted"}
               fontWeight={active ? "semibold" : "medium"}
               colorPalette="gray"
-              transitionProperty="background-color, color, border-color"
+              transitionProperty="background-color, color"
               transitionDuration="0.15s"
               _hover={{
-                bg: "bg.muted",
-                color: "fg",
+                bg: active ? "brand.muted" : "bg.muted",
+                color: active ? "brand.fg" : "fg",
               }}
             >
               <Icon
@@ -117,7 +113,7 @@ export default function Sidebar() {
           <IconButton
             aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
             w="full"
-            variant="surface"
+            variant="ghost"
             size="sm"
             borderRadius="lg"
             onClick={() =>

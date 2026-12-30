@@ -2,8 +2,7 @@ import React from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import {
   Badge,
-  Box,
-  Button,
+    Button,
   HStack,
   NativeSelect,
   Skeleton,
@@ -11,6 +10,7 @@ import {
   Table,
   Text,
 } from "@chakra-ui/react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import useIsMobile from "@/shared/hooks/useIsMobile";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
@@ -75,17 +75,9 @@ export default function TransactionsTable({
   );
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-    >
+    <Panel>
       <HStack justify="space-between" gap={3} mb={4} wrap="wrap">
-        <Text fontSize="lg" fontWeight="bold">
-          Transactions
-        </Text>
+        <PanelTitle>Transactions</PanelTitle>
         <NativeSelect.Root size="sm" width="auto" minW="48">
           <NativeSelect.Field
             aria-label="Filter by category"
@@ -257,6 +249,6 @@ export default function TransactionsTable({
           </Table.Root>
         </Table.ScrollArea>
       )}
-    </Box>
+    </Panel>
   );
 }

@@ -1,14 +1,15 @@
-import { Heading, Text, VStack } from "@chakra-ui/react";
+import { Stack } from "@chakra-ui/react";
+import PageHeader from "@/shared/components/PageHeader";
 import BankAccountsList from "../components/BankAccountsList";
 
 export default function BankAccountPage() {
   return (
-    <>
-      <VStack mb={4} align="flex-start" gap="md">
-        <Heading>Bank Accounts</Heading>
-        <Text>Manage your bank accounts and track balances.</Text>
-      </VStack>
+    <Stack gap={6}>
+      <PageHeader
+        title="Bank Accounts"
+        description="Manage your bank accounts and track balances."
+      />
       <BankAccountsList />
-    </>
+    </Stack>
   );
 }

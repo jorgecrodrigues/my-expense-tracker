@@ -1,4 +1,5 @@
-import { Box, HStack, Stack, Text } from "@chakra-ui/react";
+import { HStack, Stack, Text } from "@chakra-ui/react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import type { MerchantTotal } from "../../../../convex/lib/creditCardReport";
 import { formatCents } from "../utils/creditCard";
 
@@ -12,18 +13,9 @@ export default function TopMerchantsList({
   subtitle?: string;
 }) {
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-      h="full"
-    >
+    <Panel h="full">
       <Stack gap={0.5} mb={4}>
-        <Text fontSize="lg" fontWeight="bold">
-          Top merchants
-        </Text>
+        <PanelTitle>Top merchants</PanelTitle>
         {subtitle && (
           <Text fontSize="sm" color="fg.muted">
             {subtitle}
@@ -62,6 +54,6 @@ export default function TopMerchantsList({
           ))}
         </Stack>
       )}
-    </Box>
+    </Panel>
   );
 }

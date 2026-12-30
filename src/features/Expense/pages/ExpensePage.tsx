@@ -1,13 +1,11 @@
 import React from "react";
 import {
   Button,
-  Heading,
-  HStack,
   parseDate,
   Stack,
-  Text,
   type DatePickerValueChangeDetails,
 } from "@chakra-ui/react";
+import PageHeader from "@/shared/components/PageHeader";
 import CustomMonthPicker from "@/shared/components/CustomMonthPicker";
 import SummaryCards from "@/features/Dashboard/components/SummaryCards";
 import {
@@ -76,14 +74,10 @@ export default function ExpensePage() {
 
   return (
     <Stack gap={6}>
-      <HStack gap="md" justify="space-between" align="flex-end" wrap="wrap">
-        <Stack gap={1}>
-          <Heading>Expenses</Heading>
-          <Text color="fg.muted">
-            Manage and track your bills for {monthLabel}
-          </Text>
-        </Stack>
-        <HStack gap={3} wrap="wrap">
+      <PageHeader
+        title="Expenses"
+        description={`Manage and track your bills for ${monthLabel}`}
+      >
           {!isCurrentMonth && (
             <Button
               size="sm"
@@ -100,8 +94,7 @@ export default function ExpensePage() {
             onValueChange={handleDateChange}
           />
           <CreateOrEditExpenseDialog />
-        </HStack>
-      </HStack>
+      </PageHeader>
 
       <SummaryCards
         current={data?.currentTotals}

@@ -35,8 +35,8 @@ import {
   buildYearReport,
   referenceMonthRange,
   referenceMonthYears,
-  type YearStatement,
 } from "./lib/creditCardReport";
+import type { InsightsStatement } from "./lib/yearInsights";
 
 async function getOwnedStatement(
   ctx: QueryCtx,
@@ -261,17 +261,19 @@ async function getCompletedStatementsInRange(
   return statements.filter((statement) => statement.status === "completed");
 }
 
-async function getYearStatements(
+export async function getYearStatements(
   ctx: QueryCtx,
   userId: Id<"users">,
   year: number,
-): Promise<YearStatement[]> {
+): Promise<InsightsStatement[]> {
   const range = referenceMonthRange(year);
   const statements = await getCompletedStatementsInRange(ctx, userId, range);
   return await Promise.all(
     statements.map(async (statement) => ({
       issuer: statement.issuer,
       referenceMonth: statement.referenceMonth ?? range.start,
+      dueDate: statement.dueDate,
+      totalAmountCents: statement.totalAmountCents,
       transactions: await getStatementTransactions(ctx, statement._id),
     })),
   );

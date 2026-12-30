@@ -1,6 +1,7 @@
 import React from "react";
 import { useQuery } from "convex/react";
 import { Box, HStack, Stack, Text } from "@chakra-ui/react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { api } from "../../../../convex/_generated/api";
 import { buildCategoryOptions } from "../utils/creditCard";
 import useIsOverflowing from "@/shared/hooks/useIsOverflowing";
@@ -21,22 +22,17 @@ interface PeriodTransactionsTableProps {
  * On large screens the panel is taken out of the flow so the grid row gets its
  * height from the sibling card, and the lines that don't fit are clipped.
  */
-function Panel({ children }: { children: React.ReactNode }) {
+function OverlayPanel({ children }: { children: React.ReactNode }) {
   return (
     <Box position="relative" h="full" minH={{ lg: "xs" }}>
-      <Box
+      <Panel
         position={{ lg: "absolute" }}
         inset={{ lg: 0 }}
         display="flex"
         flexDirection="column"
-        borderWidth="1px"
-        borderColor="border.subtle"
-        borderRadius="xl"
-        bg="bg.panel"
-        p={4}
       >
         {children}
-      </Box>
+      </Panel>
     </Box>
   );
 }
@@ -69,9 +65,7 @@ export default function PeriodTransactionsTable({
 
   const header = (
     <Stack gap={0.5} mb={4} flexShrink={0}>
-      <Text fontSize="lg" fontWeight="bold">
-        Transactions
-      </Text>
+      <PanelTitle>Transactions</PanelTitle>
       <Text fontSize="sm" color="fg.muted">
         {periodLabel}
         {transactions !== undefined &&
@@ -82,17 +76,17 @@ export default function PeriodTransactionsTable({
 
   if (!hasSelection) {
     return (
-      <Panel>
+      <OverlayPanel>
         {header}
         <Box py={8} textAlign="center" color="fg.muted">
           Click a month in the chart or a category to list its transactions.
         </Box>
-      </Panel>
+      </OverlayPanel>
     );
   }
 
   return (
-    <Panel>
+    <OverlayPanel>
       {header}
       <Box
         ref={bodyRef}
@@ -120,6 +114,6 @@ export default function PeriodTransactionsTable({
             />
           </HStack>
         )}
-    </Panel>
+    </OverlayPanel>
   );
 }

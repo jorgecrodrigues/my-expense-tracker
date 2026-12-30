@@ -13,6 +13,7 @@ import {
   Text,
   Wrap,
 } from "@chakra-ui/react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { formatBRL } from "@/shared/utils/currency";
 import { generateColorByString } from "@/shared/utils/color";
 import {
@@ -82,7 +83,6 @@ function BillCard({ bill, hidden }: { bill: GroupTotals; hidden: boolean }) {
         value={paidPercent}
         size="xs"
         my={1.5}
-        colorPalette="green"
         aria-label={`${paidPercent}% paid`}
       >
         <Progress.Track borderRadius="full">
@@ -176,19 +176,10 @@ export default function CategoryDetail({
     totals.total > 0 ? Math.round((totals.paid / totals.total) * 100) : 0;
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-      minW={0}
-    >
+    <Panel>
       <HStack justify="space-between" align="flex-start" gap={3} mb={4}>
         <Stack gap={0.5}>
-          <Text fontSize="lg" fontWeight="bold">
-            {category} · {year}
-          </Text>
+          <PanelTitle>{category} · {year}</PanelTitle>
           <Text fontSize="sm" color="fg.muted">
             Breakdown of the year by bill
           </Text>
@@ -227,7 +218,6 @@ export default function CategoryDetail({
             <Progress.Root
               value={paidPercent}
               size="sm"
-              colorPalette="green"
               aria-label="Paid percentage"
             >
               <HStack gap={2}>
@@ -346,6 +336,6 @@ export default function CategoryDetail({
           )}
         </Stack>
       )}
-    </Box>
+    </Panel>
   );
 }

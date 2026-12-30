@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, HStack, Skeleton, Stack, Text } from "@chakra-ui/react";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { formatBRL } from "@/shared/utils/currency";
 import { generateColorByString } from "@/shared/utils/color";
 import {
@@ -21,7 +22,7 @@ const VIEW_OPTIONS = [
 ] satisfies { value: TrendView; label: string }[];
 
 const STATUS_SERIES: StackedSeries[] = [
-  { id: "paid", label: "Paid", color: "green.solid" },
+  { id: "paid", label: "Paid", color: "brand.solid" },
   { id: "pending", label: "Pending", color: "blue.solid" },
   { id: "overdue", label: "Overdue", color: "red.solid" },
 ];
@@ -85,14 +86,7 @@ export default function MonthlyTrendChart({
   const activeMonths = months.filter((month) => month.total > 0).length;
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-      h="full"
-    >
+    <Panel h="full" display="flex" flexDirection="column">
       <HStack
         justify="space-between"
         align="flex-start"
@@ -101,9 +95,7 @@ export default function MonthlyTrendChart({
         mb={4}
       >
         <Stack gap={0.5}>
-          <Text fontSize="lg" fontWeight="bold">
-            Monthly overview · {year}
-          </Text>
+          <PanelTitle>Monthly overview · {year}</PanelTitle>
           {expenses === undefined ? (
             <Skeleton height="16px" width="14rem" variant="shine" />
           ) : (
@@ -130,6 +122,7 @@ export default function MonthlyTrendChart({
       ) : (
         <>
           <MonthlyStackedBarChart
+            fill
             data={chartData.data}
             series={chartData.series}
             selectedMonthIndex={selectedMonthIndex}
@@ -140,6 +133,6 @@ export default function MonthlyTrendChart({
           </Text>
         </>
       )}
-    </Box>
+    </Panel>
   );
 }

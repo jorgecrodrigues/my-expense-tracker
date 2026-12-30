@@ -36,10 +36,10 @@ export default function MobileNav() {
             flexDirection="column"
             gap={1}
             borderRadius="lg"
-            color={active ? "fg" : "fg.muted"}
+            color={active ? "brand.fg" : "fg.muted"}
             aria-current={active ? "page" : undefined}
             onClick={() => navigate(item.path)}
-            _hover={{ bg: "transparent", color: "fg" }}
+            _hover={{ bg: "transparent", color: active ? "brand.fg" : "fg" }}
             _active={{ bg: "bg.muted" }}
           >
             <Box
@@ -49,7 +49,7 @@ export default function MobileNav() {
               px={4}
               py={0.5}
               borderRadius="full"
-              bg={active ? "bg.emphasized" : "transparent"}
+              bg={active ? "brand.muted" : "transparent"}
               transitionProperty="background-color"
               transitionDuration="0.15s"
             >

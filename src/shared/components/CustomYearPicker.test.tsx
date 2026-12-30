@@ -6,8 +6,8 @@ import "@testing-library/jest-dom/vitest";
 import { ChakraProvider, defaultSystem, parseDate } from "@chakra-ui/react";
 
 vi.mock("@tabler/icons-react", () => ({
-  IconCalendarMinus: () => <span />,
-  IconCalendarPlus: () => <span />,
+  IconChevronLeft: () => <span />,
+  IconChevronRight: () => <span />,
   IconCalendarMonth: () => <span />,
 }));
 

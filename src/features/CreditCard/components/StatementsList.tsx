@@ -1,11 +1,11 @@
 import React from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
-  Badge,
   Box,
   Button,
   ButtonGroup,
   HStack,
+  Icon,
   IconButton,
   NativeSelect,
   Skeleton,
@@ -22,6 +22,7 @@ import {
   IconReportAnalytics,
 } from "@tabler/icons-react";
 import { useLocation } from "wouter";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import useIsMobile from "@/shared/hooks/useIsMobile";
 import { toaster } from "@/components/ui/toaster";
 import { api } from "../../../../convex/_generated/api";
@@ -236,13 +237,17 @@ export default function StatementsList() {
   );
 
   const emptyState = currentPage?.page.length === 0 && !hasPreviousPage && (
-    <Badge variant="outline" size="md" whiteSpace="normal">
-      No statements yet. Upload a Nubank or Inter PDF above.
-    </Badge>
+    <Stack align="center" gap={2} py={10} color="fg.muted" textAlign="center">
+      <Icon as={IconReportAnalytics} boxSize={8} color="fg.subtle" />
+      <Text fontSize="sm">
+        No statements yet. Upload a Nubank or Inter PDF above.
+      </Text>
+    </Stack>
   );
 
-  const sortSelect = (
-    <HStack justify="flex-end">
+  const header = (
+    <HStack justify="space-between" gap={3} wrap="wrap">
+      <PanelTitle>Statements</PanelTitle>
       <NativeSelect.Root size="sm" width="auto">
         <NativeSelect.Field
           aria-label="Sort statements"
@@ -255,10 +260,7 @@ export default function StatementsList() {
           }}
         >
           {SORT_OPTIONS.map((option) => (
-            <option
-              key={sortValue(option.sort)}
-              value={sortValue(option.sort)}
-            >
+            <option key={sortValue(option.sort)} value={sortValue(option.sort)}>
               {option.label}
             </option>
           ))}
@@ -296,150 +298,156 @@ export default function StatementsList() {
 
   if (isMobile) {
     return (
-      <Stack gap={2}>
-        {sortSelect}
-        {statements.length > 0 && (
-          <Stack as="ul" aria-label="Statements" gap={2} listStyleType="none">
-            {statements.map((statement) => (
-              <Box
-                as="li"
-                key={statement._id}
-                borderWidth="1px"
-                borderColor="border.subtle"
-                borderRadius="lg"
-                bg="bg.panel"
-                p={3}
-              >
-                <HStack justify="space-between" align="flex-start" gap={3}>
-                  <Stack gap={0.5} minW={0}>
-                    <HStack gap={2} wrap="wrap">
-                      <Text fontSize="sm" fontWeight="medium">
-                        {formatReferenceMonth(statement.referenceMonth)}
+      <Panel>
+        <Stack gap={3}>
+          {header}
+          {statements.length > 0 && (
+            <Stack as="ul" aria-label="Statements" gap={0} listStyleType="none">
+              {statements.map((statement) => (
+                <Box
+                  as="li"
+                  key={statement._id}
+                  py={3}
+                  borderBottomWidth="1px"
+                  borderColor="border.subtle"
+                  _last={{ borderBottomWidth: 0 }}
+                >
+                  <HStack justify="space-between" align="flex-start" gap={3}>
+                    <Stack gap={0.5} minW={0}>
+                      <HStack gap={2} wrap="wrap">
+                        <Text fontSize="sm" fontWeight="medium">
+                          {formatReferenceMonth(statement.referenceMonth)}
+                        </Text>
+                        <StatementStatusBadge status={statement.status} />
+                      </HStack>
+                      <Text fontSize="xs" color="fg.muted">
+                        {issuerLabel(statement.issuer)}
+                        {statement.dueDate &&
+                          ` · Due ${formatDay(statement.dueDate)}`}
                       </Text>
-                      <StatementStatusBadge status={statement.status} />
-                    </HStack>
-                    <Text fontSize="xs" color="fg.muted">
-                      {issuerLabel(statement.issuer)}
-                      {statement.dueDate &&
-                        ` · Due ${formatDay(statement.dueDate)}`}
+                      <Text fontSize="xs" color="fg.subtle" truncate>
+                        {statement.filename}
+                      </Text>
+                    </Stack>
+                    <Text
+                      fontSize="sm"
+                      fontWeight="semibold"
+                      whiteSpace="nowrap"
+                    >
+                      {formatTotal(statement)}
                     </Text>
-                    <Text fontSize="xs" color="fg.subtle" truncate>
-                      {statement.filename}
+                  </HStack>
+                  {statement.status === "failed" && statement.errorMessage && (
+                    <Text fontSize="xs" color="fg.error" mt={2}>
+                      {statement.errorMessage}
                     </Text>
-                  </Stack>
-                  <Text fontSize="sm" fontWeight="semibold" whiteSpace="nowrap">
-                    {formatTotal(statement)}
-                  </Text>
-                </HStack>
-                {statement.status === "failed" && statement.errorMessage && (
-                  <Text fontSize="xs" color="fg.error" mt={2}>
-                    {statement.errorMessage}
-                  </Text>
-                )}
-                <HStack justify="flex-end" mt={1}>
-                  {renderActions(statement)}
-                </HStack>
-              </Box>
+                  )}
+                  <HStack justify="flex-end" mt={1}>
+                    {renderActions(statement)}
+                  </HStack>
+                </Box>
+              ))}
+            </Stack>
+          )}
+          {isLoading &&
+            Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} variant="shine" height="88px" />
             ))}
-          </Stack>
-        )}
-        {isLoading &&
-          Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} variant="shine" height="88px" />
-          ))}
-        {emptyState}
-        {pagination}
-      </Stack>
+          {emptyState}
+          {pagination}
+        </Stack>
+      </Panel>
     );
   }
 
   return (
-    <Stack gap={2}>
-      {sortSelect}
-      <Table.ScrollArea>
-        <Table.Root size="sm" striped>
-          <Table.Header>
-            <Table.Row>
-              <SortableHeader
-                label="Statement"
-                sortKey="referenceMonth"
-                sort={sort}
-                onSort={handleSort}
-              />
-              <SortableHeader
-                label="Issuer"
-                sortKey="issuer"
-                sort={sort}
-                onSort={handleSort}
-              />
-              <SortableHeader
-                label="Due date"
-                sortKey="dueDate"
-                sort={sort}
-                onSort={handleSort}
-              />
-              <SortableHeader
-                label="Total"
-                sortKey="totalAmountCents"
-                sort={sort}
-                onSort={handleSort}
-              />
-              <Table.ColumnHeader>Status</Table.ColumnHeader>
-              <Table.ColumnHeader w="1%">Actions</Table.ColumnHeader>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {statements.map((statement) => (
-              <Table.Row key={statement._id}>
-                <Table.Cell fontSize="xs">
-                  <Text fontWeight="medium">
-                    {formatReferenceMonth(statement.referenceMonth)}
-                  </Text>
-                  <Text color="fg.muted" truncate maxW="xs">
-                    {statement.filename}
-                  </Text>
-                </Table.Cell>
-                <Table.Cell fontSize="xs">
-                  {issuerLabel(statement.issuer)}
-                </Table.Cell>
-                <Table.Cell fontSize="xs" color="fg.subtle">
-                  {formatDay(statement.dueDate)}
-                </Table.Cell>
-                <Table.Cell fontSize="xs" color="fg.subtle">
-                  {formatTotal(statement)}
-                </Table.Cell>
-                <Table.Cell fontSize="xs">
-                  <StatementStatusBadge status={statement.status} />
-                  {statement.status === "failed" && statement.errorMessage && (
-                    <Text color="fg.error" mt={1} maxW="sm">
-                      {statement.errorMessage}
-                    </Text>
-                  )}
-                </Table.Cell>
-                <Table.Cell>{renderActions(statement)}</Table.Cell>
+    <Panel>
+      <Stack gap={3}>
+        {header}
+        <Table.ScrollArea>
+          <Table.Root size="sm">
+            <Table.Header>
+              <Table.Row>
+                <SortableHeader
+                  label="Statement"
+                  sortKey="referenceMonth"
+                  sort={sort}
+                  onSort={handleSort}
+                />
+                <SortableHeader
+                  label="Issuer"
+                  sortKey="issuer"
+                  sort={sort}
+                  onSort={handleSort}
+                />
+                <SortableHeader
+                  label="Due date"
+                  sortKey="dueDate"
+                  sort={sort}
+                  onSort={handleSort}
+                />
+                <SortableHeader
+                  label="Total"
+                  sortKey="totalAmountCents"
+                  sort={sort}
+                  onSort={handleSort}
+                />
+                <Table.ColumnHeader>Status</Table.ColumnHeader>
+                <Table.ColumnHeader w="1%">Actions</Table.ColumnHeader>
               </Table.Row>
-            ))}
-
-            {isLoading &&
-              Array.from({ length: 3 }).map((_, index) => (
-                <Table.Row key={`skeleton-${index}`}>
-                  {Array.from({ length: COLUMNS }).map((_, cellIndex) => (
-                    <Table.Cell key={cellIndex}>
-                      <Skeleton variant="shine" height="20px" />
-                    </Table.Cell>
-                  ))}
+            </Table.Header>
+            <Table.Body>
+              {statements.map((statement) => (
+                <Table.Row key={statement._id}>
+                  <Table.Cell>
+                    <Text fontWeight="medium">
+                      {formatReferenceMonth(statement.referenceMonth)}
+                    </Text>
+                    <Text fontSize="xs" color="fg.muted" truncate maxW="xs">
+                      {statement.filename}
+                    </Text>
+                  </Table.Cell>
+                  <Table.Cell>{issuerLabel(statement.issuer)}</Table.Cell>
+                  <Table.Cell color="fg.muted">
+                    {formatDay(statement.dueDate)}
+                  </Table.Cell>
+                  <Table.Cell fontWeight="medium">
+                    {formatTotal(statement)}
+                  </Table.Cell>
+                  <Table.Cell>
+                    <StatementStatusBadge status={statement.status} />
+                    {statement.status === "failed" &&
+                      statement.errorMessage && (
+                        <Text color="fg.error" mt={1} maxW="sm">
+                          {statement.errorMessage}
+                        </Text>
+                      )}
+                  </Table.Cell>
+                  <Table.Cell>{renderActions(statement)}</Table.Cell>
                 </Table.Row>
               ))}
 
-            {emptyState && (
-              <Table.Row>
-                <Table.Cell colSpan={COLUMNS}>{emptyState}</Table.Cell>
-              </Table.Row>
-            )}
-          </Table.Body>
-        </Table.Root>
-      </Table.ScrollArea>
-      {pagination}
-    </Stack>
+              {isLoading &&
+                Array.from({ length: 3 }).map((_, index) => (
+                  <Table.Row key={`skeleton-${index}`}>
+                    {Array.from({ length: COLUMNS }).map((_, cellIndex) => (
+                      <Table.Cell key={cellIndex}>
+                        <Skeleton variant="shine" height="20px" />
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))}
+
+              {emptyState && (
+                <Table.Row>
+                  <Table.Cell colSpan={COLUMNS}>{emptyState}</Table.Cell>
+                </Table.Row>
+              )}
+            </Table.Body>
+          </Table.Root>
+        </Table.ScrollArea>
+        {pagination}
+      </Stack>
+    </Panel>
   );
 }

@@ -12,6 +12,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { Label, Pie, PieChart, Tooltip } from "recharts";
+import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { formatBRL } from "@/shared/utils/currency";
 import { generateColorByString } from "@/shared/utils/color";
 import {
@@ -103,19 +104,10 @@ export default function CategoryBreakdown({
     onSelectCategory(name === selectedCategory ? undefined : name);
 
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      bg="bg.panel"
-      p={4}
-      h="full"
-    >
+    <Panel h="full">
       <HStack justify="space-between" align="flex-start" mb={4} gap={3}>
         <Stack gap={0.5}>
-          <Text fontSize="lg" fontWeight="bold">
-            Spending by category
-          </Text>
+          <PanelTitle>Spending by category</PanelTitle>
           <Text fontSize="sm" color="fg.muted">
             {monthLabel}
           </Text>
@@ -268,6 +260,6 @@ export default function CategoryBreakdown({
           </Stack>
         </Stack>
       )}
-    </Box>
+    </Panel>
   );
 }

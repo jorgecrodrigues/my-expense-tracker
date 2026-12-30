@@ -87,6 +87,10 @@ vi.mock("@/features/CreditCard/pages/StatementReportPage", () => ({
   default: () => <div>StatementReportPage</div>,
 }));
 
+vi.mock("@/features/Insights/pages/InsightsPage", () => ({
+  default: () => <div>InsightsPage</div>,
+}));
+
 vi.mock("@/features/About/pages/AboutPage", () => ({
   default: () => <div>AboutPage</div>,
 }));
@@ -127,6 +131,14 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText(page)).toBeInTheDocument();
+  });
+
+  it("renders the insights route", async () => {
+    authState = "authenticated";
+    window.history.pushState({}, "", "/insights");
+    render(<App />);
+
+    expect(await screen.findByText("InsightsPage")).toBeInTheDocument();
   });
 
   it("renders 404 for unknown route when authenticated", async () => {

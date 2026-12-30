@@ -2,9 +2,9 @@ import type { ComponentType } from "react";
 import type { IconProps } from "@tabler/icons-react";
 import {
   // IconBuildingBank,
+  IconChartHistogram,
   IconCreditCard,
   IconDashboard,
-  IconHome,
   IconInfoCircle,
   IconReceipt,
 } from "@tabler/icons-react";
@@ -18,16 +18,11 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    path: "/",
-    label: "Home",
-    icon: IconHome,
-    isActive: (pathname) => pathname === "/",
-  },
-  {
     path: "/dashboard",
     label: "Dashboard",
     icon: IconDashboard,
-    isActive: (pathname) => pathname.includes("/dashboard"),
+    // "/" redirects to the dashboard.
+    isActive: (pathname) => pathname === "/" || pathname.includes("/dashboard"),
   },
   {
     path: "/expenses",
@@ -46,6 +41,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Credit Card",
     icon: IconCreditCard,
     isActive: (pathname) => pathname.includes("/credit-card"),
+  },
+  {
+    path: "/insights",
+    label: "Insights",
+    icon: IconChartHistogram,
+    isActive: (pathname) => pathname.includes("/insights"),
   },
   {
     path: "/about",
