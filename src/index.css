@@ -222,6 +222,15 @@
   }
 }
 
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 @keyframes gentle-rotate {
   from {
     transform: rotate(-2deg);

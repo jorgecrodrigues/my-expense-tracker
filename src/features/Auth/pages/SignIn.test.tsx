@@ -79,6 +79,22 @@ describe("SignIn", () => {
     ).toBeEnabled();
   });
 
+  it("offers the theme toggle before signing in", () => {
+    renderSignIn();
+
+    expect(
+      screen.getByRole("button", { name: "Toggle color mode" }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the sample figures from assistive technology", () => {
+    renderSignIn();
+
+    expect(
+      screen.getByText("Bills this month").closest("[aria-hidden]"),
+    ).toBeInTheDocument();
+  });
+
   it("calls signIn and shows a loading state", () => {
     signInMock.mockReturnValue(new Promise(() => {}));
     renderSignIn();

@@ -7,7 +7,7 @@ test.describe("sign-in", () => {
       page.getByRole("heading", { name: /my\s*expense\s*tracker/i }),
     ).toBeVisible();
     await expect(
-      page.getByText("Sign In to your account", { exact: true }),
+      page.getByText("Sign in to your account", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText(
