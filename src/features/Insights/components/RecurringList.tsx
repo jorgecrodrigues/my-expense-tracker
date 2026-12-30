@@ -5,20 +5,27 @@ import {
   type RecurringItem,
 } from "../../../../convex/lib/yearInsights";
 import InsightsPanel, { ChangeBadge } from "./InsightsPanel";
+import LimitedList from "./LimitedList";
 
 export default function RecurringList({ items }: { items: RecurringItem[] }) {
+  const latestCents = items.reduce((sum, item) => sum + item.lastCents, 0);
+
   return (
     <InsightsPanel
       title="Recurring spending"
-      subtitle={`Charged in at least ${MIN_RECURRING_MONTHS} months. Change is from the first to the latest charge.`}
+      subtitle={
+        items.length > 0
+          ? `The latest charges add up to ${formatCents(latestCents)}. Change is since the first charge of the year.`
+          : `Charged in at least ${MIN_RECURRING_MONTHS} months.`
+      }
     >
       {items.length === 0 ? (
         <Text fontSize="sm" color="fg.muted">
           No recurring spending found.
         </Text>
       ) : (
-        <Stack as="ul" gap={3} listStyleType="none">
-          {items.map((item) => (
+        <LimitedList items={items} label="recurring charges">
+          {(item) => (
             <HStack
               as="li"
               key={`${item.source}-${item.name}`}
@@ -34,19 +41,19 @@ export default function RecurringList({ items }: { items: RecurringItem[] }) {
                     {item.source === "bill" ? "Bill" : "Card"}
                   </Badge>
                   <Text fontSize="xs" color="fg.muted">
-                    {item.months} months · {formatCents(item.lastCents)} now
+                    {item.months} months · {formatCents(item.totalCents)} in total
                   </Text>
                 </HStack>
               </Stack>
               <HStack gap={2} flexShrink={0}>
                 <ChangeBadge current={item.lastCents} previous={item.firstCents} />
                 <Text fontSize="sm" fontWeight="semibold">
-                  {formatCents(item.totalCents)}
+                  {formatCents(item.lastCents)}
                 </Text>
               </HStack>
             </HStack>
-          ))}
-        </Stack>
+          )}
+        </LimitedList>
       )}
     </InsightsPanel>
   );

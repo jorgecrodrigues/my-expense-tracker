@@ -56,6 +56,16 @@ export interface CardBill {
   amountCents: number;
 }
 
+/** Statements and the bills that pay them, side by side for one month. */
+export interface CardComparisonMonth {
+  /** "YYYY-MM", the month the statements are due. */
+  month: string;
+  statementsCents: number;
+  billsCents: number;
+  statements: { issuer: CreditCardIssuer; amountCents: number }[];
+  bills: { name: string; amountCents: number }[];
+}
+
 export interface MissingStatements {
   issuer: CreditCardIssuer;
   months: string[];
@@ -92,6 +102,8 @@ export interface YearInsights {
   unpaidCents: number;
   cardBills: CardBill[];
   cardBillsCents: number;
+  /** Always 12 entries, January to December. */
+  cardComparison: CardComparisonMonth[];
   missingStatements: MissingStatements[];
 }
 
@@ -150,6 +162,9 @@ function statementMonth(statement: InsightsStatement): number {
   );
 }
 
+const hasCardName = (bill: { name: string; category: string }) =>
+  CARD_BILL_PATTERN.test(normalizeName(`${bill.name} ${bill.category}`));
+
 /**
  * Whether a bill looks like the payment of one of the year's statements.
  * A bill only counts as one when a statement exists around its month, so
@@ -160,7 +175,7 @@ export function isCardBill(
   statements: InsightsStatement[],
 ): boolean {
   const label = normalizeName(`${bill.name} ${bill.category}`);
-  const named = CARD_BILL_PATTERN.test(label);
+  const named = hasCardName(bill);
   return statements.some((statement) => {
     const distance = Math.min(
       Math.abs(statementMonth(statement) - bill.monthIndex),
@@ -178,6 +193,67 @@ export function isCardBill(
     );
     return mentionsIssuer.length === 0 || mentionsIssuer.includes(statement.issuer);
   });
+}
+
+const monthNumber = (month: string) =>
+  Number(month.slice(0, 4)) * 12 + monthIndexOf(month);
+
+/**
+ * Compares the amount due on each statement with the bills that pay it.
+ * Statements count in the month they are due, which is when their bill is
+ * registered. A bill for the exact amount of a statement due one month before
+ * or after is moved to that month, so it does not show up as two differences.
+ */
+export function buildCardComparison(
+  year: number,
+  bills: CardBill[],
+  statements: InsightsStatement[],
+): CardComparisonMonth[] {
+  const months: CardComparisonMonth[] = Array.from({ length: 12 }, (_, i) => ({
+    month: monthKey(year, i),
+    statementsCents: 0,
+    billsCents: 0,
+    statements: [],
+    bills: [],
+  }));
+  const due = statements.map((statement) => ({
+    issuer: statement.issuer,
+    amountCents: statementTotal(statement),
+    month: statement.dueDate?.slice(0, 7) ?? statement.referenceMonth,
+  }));
+  for (const { issuer, amountCents, month } of due) {
+    const row = months.find((m) => m.month === month);
+    if (!row) continue;
+    row.statementsCents += amountCents;
+    row.statements.push({ issuer, amountCents });
+  }
+
+  const available = new Set(due);
+  const findStatement = (bill: CardBill, distance: number) =>
+    [...available].find(
+      (item) =>
+        Math.abs(monthNumber(item.month) - monthNumber(bill.month)) === distance &&
+        Math.abs(item.amountCents - bill.amountCents) <= AMOUNT_TOLERANCE_CENTS,
+    );
+  const targets = new Map<CardBill, string>();
+  // Same-month matches go first so a neighbor cannot take their statement.
+  for (const distance of [0, 1]) {
+    for (const bill of bills) {
+      if (targets.has(bill)) continue;
+      const match = findStatement(bill, distance);
+      if (!match) continue;
+      available.delete(match);
+      targets.set(bill, match.month);
+    }
+  }
+  for (const bill of bills) {
+    const month = targets.get(bill) ?? bill.month;
+    const row = months.find((m) => m.month === month);
+    if (!row) continue;
+    row.billsCents += bill.amountCents;
+    row.bills.push({ name: bill.name, amountCents: bill.amountCents });
+  }
+  return months;
 }
 
 type Series = { name: string; count: number; byMonth: number[] };
@@ -276,12 +352,19 @@ function findMissingStatements(
  * Combines the bills and processed card statements of a year. Card spending
  * is net of refunds. Bills that pay a statement are left out by default so
  * the same money is not counted twice.
+ *
+ * @param options.previousStatements - Statements of the previous December,
+ * which may be due in January. Only used to compare statements and bills.
  */
 export function buildYearInsights(
   year: number,
   bills: InsightsBill[],
   statements: InsightsStatement[],
-  options: { includeCardBills?: boolean; offsetMinutes?: number } = {},
+  options: {
+    includeCardBills?: boolean;
+    offsetMinutes?: number;
+    previousStatements?: InsightsStatement[];
+  } = {},
 ): YearInsights {
   const includeCardBills = options.includeCardBills ?? false;
   const offsetMinutes = options.offsetMinutes ?? 0;
@@ -299,6 +382,7 @@ export function buildYearInsights(
   const billCategoryMap = new Map<string, Series>();
   const billNameMap = new Map<string, Series>();
   const cardBills: CardBill[] = [];
+  const comparedBills: CardBill[] = [];
   let paidCount = 0;
   let paidLateCount = 0;
   let unpaidCount = 0;
@@ -310,8 +394,12 @@ export function buildYearInsights(
     const monthIndex = monthIndexOf(day);
     const amountCents = toCents(bill.amount);
 
-    if (isCardBill({ ...bill, amountCents, monthIndex }, statements)) {
-      cardBills.push({ name: bill.name, month: monthKey(year, monthIndex), amountCents });
+    const cardBill = { name: bill.name, month: monthKey(year, monthIndex), amountCents };
+    const paysStatement = isCardBill({ ...bill, amountCents, monthIndex }, statements);
+    // Bills named after a card are compared even in months without a statement.
+    if (paysStatement || hasCardName(bill)) comparedBills.push(cardBill);
+    if (paysStatement) {
+      cardBills.push(cardBill);
       if (!includeCardBills) continue;
     }
 
@@ -417,6 +505,10 @@ export function buildYearInsights(
     unpaidCents,
     cardBills,
     cardBillsCents: sum(cardBills.map((b) => b.amountCents)),
+    cardComparison: buildCardComparison(year, comparedBills, [
+      ...(options.previousStatements ?? []),
+      ...statements,
+    ]),
     missingStatements: findMissingStatements(year, statements, lastExpected),
   };
 }
