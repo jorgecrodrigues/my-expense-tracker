@@ -8,11 +8,8 @@ import {
   type DatePickerRootProps,
 } from "@chakra-ui/react";
 import { formatYearPickerValue, parseYearPickerValue } from "../utils/yearPickerValue";
-import {
-  IconCalendarMonth,
-  IconChevronLeft,
-  IconChevronRight,
-} from "@tabler/icons-react";
+import { IconCalendarMonth } from "@tabler/icons-react";
+import PeriodStepper, { PERIOD_STEPPER_ADDON_PROPS } from "./PeriodStepper";
 
 interface CustomYearPickerProps extends DatePickerRootProps {
   onPreviousYear?: () => void;
@@ -39,25 +36,13 @@ export default function CustomYearPicker({
       <InputGroup
         as={DatePicker.Control}
         startAddon={
-          <>
-            <IconButton
-              aria-label="Previous year"
-              variant="ghost"
-              size="sm"
-              onClick={onPreviousYear}
-            >
-              <IconChevronLeft />
-            </IconButton>
-            <IconButton
-              aria-label="Next year"
-              variant="ghost"
-              size="sm"
-              onClick={onNextYear}
-            >
-              <IconChevronRight />
-            </IconButton>
-          </>
+          <PeriodStepper
+            unit="year"
+            onPrevious={onPreviousYear}
+            onNext={onNextYear}
+          />
         }
+        startAddonProps={PERIOD_STEPPER_ADDON_PROPS}
         endElement={
           <DatePicker.IndicatorGroup>
             <DatePicker.Trigger asChild>

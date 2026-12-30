@@ -13,7 +13,13 @@ export default function InsightsPanel({
   children: ReactNode;
 }) {
   return (
-    <Panel as="section" aria-label={title} h="full">
+    <Panel
+      as="section"
+      aria-label={title}
+      h="full"
+      display="flex"
+      flexDirection="column"
+    >
       <Stack gap={0.5} mb={4}>
         <PanelTitle>{title}</PanelTitle>
         {subtitle && (

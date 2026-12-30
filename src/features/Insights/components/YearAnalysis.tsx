@@ -15,6 +15,7 @@ import type { FunctionReturnType } from "convex/server";
 import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { toaster } from "@/components/ui/toaster";
 import { AiSummaryContent } from "@/features/CreditCard/components/AiSummary";
+import { splitSections } from "../utils/insights";
 import { api } from "../../../../convex/_generated/api";
 
 export type SavedAnalysis = FunctionReturnType<
@@ -22,6 +23,41 @@ export type SavedAnalysis = FunctionReturnType<
 >["analysis"];
 
 const TIMEOUT_MS = 5 * 60_000;
+
+function AnalysisContent({ content }: { content: string }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const sections = splitSections(content);
+  const visible = expanded ? sections : sections.slice(0, 1);
+
+  return (
+    <Stack gap={3} align="flex-start">
+      <Box
+        lang="pt-BR"
+        w="full"
+        maxW={expanded ? undefined : "75ch"}
+        columnCount={expanded ? { lg: 2 } : undefined}
+        columnGap={10}
+      >
+        {visible.map((section, index) => (
+          <Box key={index} breakInside="avoid" pb={expanded ? 5 : 0}>
+            <AiSummaryContent summary={section} />
+          </Box>
+        ))}
+      </Box>
+      {sections.length > 1 && (
+        <Button
+          size="sm"
+          variant="ghost"
+          ms={-3}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "Show less" : "Read the full analysis"}
+        </Button>
+      )}
+    </Stack>
+  );
+}
 
 interface YearAnalysisProps {
   analysis: SavedAnalysis;
@@ -118,9 +154,7 @@ export default function YearAnalysis({ analysis, request, disabled }: YearAnalys
             <Text>Gemini is reviewing your bills and card spending for {request.year}.</Text>
           </HStack>
         ) : analysis?.content ? (
-          <Box lang="pt-BR">
-            <AiSummaryContent summary={analysis.content} />
-          </Box>
+          <AnalysisContent content={analysis.content} />
         ) : (
           <Text fontSize="sm" color="fg.muted">
             Send the totals of your bills and credit card statements to Gemini for a

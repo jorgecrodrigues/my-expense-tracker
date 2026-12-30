@@ -93,6 +93,17 @@ export const yearInsightsValidator = v.object({
     v.object({ name: v.string(), month: v.string(), amountCents: v.number() }),
   ),
   cardBillsCents: v.number(),
+  cardComparison: v.array(
+    v.object({
+      month: v.string(),
+      statementsCents: v.number(),
+      billsCents: v.number(),
+      statements: v.array(
+        v.object({ issuer: creditCardIssuerValidator, amountCents: v.number() }),
+      ),
+      bills: v.array(v.object({ name: v.string(), amountCents: v.number() })),
+    }),
+  ),
   missingStatements: v.array(
     v.object({ issuer: creditCardIssuerValidator, months: v.array(v.string()) }),
   ),

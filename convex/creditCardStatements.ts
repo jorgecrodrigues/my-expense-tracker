@@ -265,8 +265,9 @@ export async function getYearStatements(
   ctx: QueryCtx,
   userId: Id<"users">,
   year: number,
+  month?: number,
 ): Promise<InsightsStatement[]> {
-  const range = referenceMonthRange(year);
+  const range = referenceMonthRange(year, month);
   const statements = await getCompletedStatementsInRange(ctx, userId, range);
   return await Promise.all(
     statements.map(async (statement) => ({
