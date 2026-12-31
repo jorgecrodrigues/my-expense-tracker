@@ -14,7 +14,11 @@ import {
   useSignInWithGithub,
 } from "@convex-dev/auth/methods/github/react";
 import { IconBrandGithub, IconLock } from "@tabler/icons-react";
-import { ColorModeButton, DarkMode } from "@/components/ui/color-mode";
+import {
+  ColorModeButton,
+  DarkMode,
+  useColorMode,
+} from "@/components/ui/color-mode";
 import { BrandIcon } from "@/shared/components/icons/BrandIcon";
 import { pageStaggerEnter } from "@/shared/animation/chakraMotion";
 import { toaster } from "@/components/ui/toaster";
@@ -43,6 +47,8 @@ function oauthFlowErrorMessage(
 export default function SignIn() {
   const { signIn } = useSignInWithGithub(api.auth);
   const { flowError } = useOauth();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
   const [signingIn, setSigningIn] = React.useState(false);
   const flowErrorToastShown = React.useRef(false);
 
@@ -80,7 +86,7 @@ export default function SignIn() {
       direction={{ base: "column", lg: "row" }}
       bg="bg.panel"
     >
-      {/* The brand side keeps its dark green in both themes. */}
+      {/* The brand side stays dark in both themes; dark mode uses gray. */}
       <DarkMode>
         <Flex
           flex={{ base: "1", lg: "1.15" }}
@@ -89,8 +95,12 @@ export default function SignIn() {
           justify="center"
           overflow="hidden"
           color="fg"
-          bg="brand.950"
-          bgImage="radial-gradient(ellipse 90% 70% at 15% 0%, {colors.brand.700}, transparent)"
+          bg={isDark ? "gray.950" : "brand.950"}
+          bgImage={
+            isDark
+              ? "radial-gradient(ellipse 90% 70% at 15% 0%, {colors.gray.700}, transparent)"
+              : "radial-gradient(ellipse 90% 70% at 15% 0%, {colors.brand.700}, transparent)"
+          }
           px={{ base: 6, lg: 16, xl: 20 }}
           pt={{ base: "calc(1.5rem + env(safe-area-inset-top, 0px))", lg: 12 }}
           pb={{ base: 14, lg: 12 }}
@@ -114,7 +124,7 @@ export default function SignIn() {
                   Know where your money goes
                 </Text>
                 <Text
-                  color="brand.100"
+                  color={isDark ? "gray.300" : "brand.100"}
                   fontSize={{ base: "md", lg: "lg" }}
                   textWrap="pretty"
                 >
