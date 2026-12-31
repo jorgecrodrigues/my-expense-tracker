@@ -119,51 +119,6 @@ describe("buildYearInsights", () => {
   });
 });
 
-describe("cardComparison", () => {
-  const nubank = (m: number, amount: number, date?: string) =>
-    bill(m, { name: "Nubank", category: "Card", amount, ...(date && { date }) });
-  const due = (m: number, totalAmountCents: number, dueDate = `${month(m)}-10`) =>
-    statement(m, { totalAmountCents, dueDate });
-
-  it("puts statements and the bills that pay them side by side", () => {
-    const { cardComparison } = buildYearInsights(
-      2026,
-      [bill(1), nubank(1, 300), nubank(2, 80)],
-      [due(1, 35000), due(3, 9000)],
-    );
-    expect(cardComparison).toHaveLength(12);
-    expect(cardComparison[0]).toEqual({
-      month: "2026-01",
-      statementsCents: 35000,
-      billsCents: 30000,
-      statements: [{ issuer: "nubank", amountCents: 35000 }],
-      bills: [{ name: "Nubank", amountCents: 30000 }],
-    });
-    expect(cardComparison[1]).toMatchObject({ statementsCents: 0, billsCents: 8000 });
-    expect(cardComparison[2]).toMatchObject({ statementsCents: 9000, billsCents: 0 });
-  });
-
-  it("moves a bill to the neighboring month of the statement it pays", () => {
-    const { cardComparison } = buildYearInsights(
-      2026,
-      [nubank(1, 350), nubank(2, 420)],
-      [due(2, 35000), due(3, 42000)],
-    );
-    expect(cardComparison.map((m) => m.billsCents).slice(0, 4)).toEqual([0, 35000, 42000, 0]);
-  });
-
-  it("uses the due date across years", () => {
-    const { cardComparison } = buildYearInsights(
-      2026,
-      [nubank(1, 100)],
-      [due(12, 7000, "2027-01-05")],
-      { previousStatements: [statement(1, { referenceMonth: "2025-12", dueDate: "2026-01-05", totalAmountCents: 12000 })] },
-    );
-    expect(cardComparison[0]).toMatchObject({ statementsCents: 12000, billsCents: 10000 });
-    expect(cardComparison[11].statementsCents).toBe(0);
-  });
-});
-
 describe("buildInsightsPrompt", () => {
   it("asks for a Portuguese analysis and changes with the data", () => {
     const a = buildYearInsights(2026, [bill(1)], [statement(1)]);

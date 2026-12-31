@@ -16,7 +16,6 @@ import CustomYearPicker from "@/shared/components/CustomYearPicker";
 import useLatestDefined from "@/shared/hooks/useLatestDefined";
 import InstallmentsTable from "@/features/CreditCard/components/InstallmentsTable";
 import TopMerchantsList from "@/features/CreditCard/components/TopMerchantsList";
-import CardComparison from "@/features/Insights/components/CardComparison";
 import CategoryTrends from "@/features/Insights/components/CategoryTrends";
 import {
   BillPunctuality,
@@ -157,11 +156,6 @@ export default function InsightsPage() {
                   <Highlights insights={insights} />
                 </GridItem>
               </SimpleGrid>
-
-              <CardComparison
-                key={`card-${insights.year}`}
-                insights={insights}
-              />
 
               <YearAnalysis
                 key={insights.year}

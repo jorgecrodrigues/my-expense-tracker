@@ -119,9 +119,14 @@ export default function CategoryDetail({
     [expenses, now],
   );
 
+  // Follows the selection, so the totals always match the chart.
   const totals = React.useMemo(
-    () => summarizeExpenses(expenses ?? [], now),
-    [expenses, now],
+    () =>
+      summarizeExpenses(
+        (expenses ?? []).filter((expense) => !hiddenNames.has(expense.name)),
+        now,
+      ),
+    [expenses, hiddenNames, now],
   );
 
   const chartData = React.useMemo(() => {

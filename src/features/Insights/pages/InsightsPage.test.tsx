@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 
@@ -76,10 +76,6 @@ vi.mock("@/features/Dashboard/components/MonthlyStackedBarChart", () => ({
     data: unknown[];
     onSelectMonth: (index: number) => void;
   }) => <button onClick={() => onSelectMonth(0)}>Chart {data.length}</button>,
-}));
-
-vi.mock("@/features/Insights/components/CardDifferenceChart", () => ({
-  default: () => <div>Difference chart</div>,
 }));
 
 vi.mock("@/features/CreditCard/components/InstallmentsTable", () => ({
@@ -208,32 +204,6 @@ describe("InsightsPage", () => {
     renderPage();
     expect(screen.getByText(/vs the same month of 2025/)).toBeInTheDocument();
     expect(screen.getByText("+10%")).toBeInTheDocument();
-  });
-
-  it("compares statements with the bills that pay them", () => {
-    renderPage();
-    const panel = within(screen.getByRole("region", { name: "Statements vs bills" }));
-    // Statements of 205 against bills of 500 in January and March.
-    expect(panel.getByText(/0 of 2 months match/)).toBeInTheDocument();
-    expect(panel.getByText("No statement")).toBeInTheDocument();
-    fireEvent.click(panel.getByRole("button", { name: "Jan" }));
-    expect(panel.getByRole("status")).toHaveTextContent("Bills are R$ 295,00 higher");
-    expect(panel.getByRole("button", { name: "See bills" })).toBeInTheDocument();
-  });
-
-  it("hides the comparison without statements", () => {
-    state.data = {
-      insights: buildYearInsights(
-        2026,
-        [{ name: "Nubank", amount: 10, category: "Card", date: "2026-01-05T12:00" }],
-        [],
-      ),
-      analysis: null,
-    };
-    renderPage();
-    expect(
-      screen.queryByRole("region", { name: "Statements vs bills" }),
-    ).not.toBeInTheDocument();
   });
 
   it("expands long lists", () => {

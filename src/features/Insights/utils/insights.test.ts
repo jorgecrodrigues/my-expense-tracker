@@ -8,9 +8,7 @@ import {
   buildHighlights,
   compareYears,
   formatMonthRanges,
-  getCardDifference,
   splitSections,
-  summarizeCardDifferences,
 } from "./insights";
 
 const bill = (
@@ -137,46 +135,5 @@ describe("splitSections", () => {
       "## B\ntext",
     ]);
     expect(splitSections("  ")).toEqual([]);
-  });
-});
-
-describe("card differences", () => {
-  const month = (statementsCents: number, billsCents: number) =>
-    getCardDifference({
-      month: "2026-01",
-      statementsCents,
-      billsCents,
-      statements: statementsCents ? [{ issuer: "nubank", amountCents: statementsCents }] : [],
-      bills: billsCents ? [{ name: "Nubank", amountCents: billsCents }] : [],
-    });
-  const months = [
-    month(5000, 4000),
-    month(4000, 5500),
-    month(5000, 4950),
-    month(9000, 0),
-    month(0, 9000),
-    month(0, 0),
-  ];
-
-  it("tells which side is higher or missing", () => {
-    expect(months.map((m) => m.status)).toEqual([
-      "statementsHigher",
-      "billsHigher",
-      "match",
-      "noBill",
-      "noStatement",
-      "empty",
-    ]);
-    expect(months.map((m) => m.differenceCents)).toEqual([1000, -1500, 50, 0, 0, 0]);
-  });
-
-  it("only sums months with both sides", () => {
-    expect(summarizeCardDifferences(months)).toEqual({
-      compared: 3,
-      matching: 1,
-      statementsCents: 14000,
-      billsCents: 14450,
-      differenceCents: -450,
-    });
   });
 });
