@@ -17,7 +17,7 @@
 /* Avoids a white flash before the theme class is set; the theme takes over after that. */
 @media (prefers-color-scheme: dark) {
   :root:not([class]) {
-    background-color: #0c1110;
+    background-color: #111111;
   }
 }
 

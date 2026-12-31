@@ -70,9 +70,9 @@ export default function AboutPage() {
           px={{ base: 5, md: 8 }}
           py={{ base: 8, md: 10 }}
           bgGradient="to-br"
-          gradientFrom="brand.500/15"
+          gradientFrom={{ _light: "brand.500/15", _dark: "gray.400/15" }}
           gradientVia="bg.panel"
-          gradientTo="brand.600/15"
+          gradientTo={{ _light: "brand.600/15", _dark: "gray.500/15" }}
           {...pageStaggerSlideLeftCompact(0)}
         >
           <VStack align="flex-start" gap={4}>
