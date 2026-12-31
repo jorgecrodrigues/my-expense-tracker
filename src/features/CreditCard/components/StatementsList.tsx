@@ -1,5 +1,7 @@
 import React from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import {
   Box,
   Button,
@@ -117,10 +119,12 @@ function StatementActions({
   statement,
   onView,
   onRetry,
+  canWrite,
 }: {
   statement: Doc<"creditCardStatements">;
   onView: () => void;
   onRetry: () => void;
+  canWrite: boolean;
 }) {
   return (
     <HStack gap={1}>
@@ -142,6 +146,7 @@ function StatementActions({
           variant="ghost"
           size="sm"
           onClick={onRetry}
+          disabled={!canWrite}
         >
           <IconRefresh />
         </IconButton>
@@ -160,19 +165,20 @@ export default function StatementsList() {
   const [, navigate] = useLocation();
   const isMobile = useIsMobile();
   const retryStatement = useMutation(api.creditCardStatements.retryStatement);
+  const { canWrite, guardWrite } = useOfflineWrites();
   const [sort, setSort] = React.useState<SortState>(DEFAULT_SORT);
   // One cursor per visited page; the last one is the current page.
   const [cursors, setCursors] = React.useState<(string | null)[]>([null]);
   const pageIndex = cursors.length - 1;
 
   const sortArgs = { sortBy: sort.key, order: sort.direction };
-  const currentPage = useQuery(api.creditCardStatements.listStatements, {
+  const currentPage = useCachedQuery(api.creditCardStatements.listStatements, {
     ...sortArgs,
     paginationOpts: { numItems: PER_PAGE, cursor: cursors[pageIndex] },
   });
   // Prefetched so "Next" is instant and disabled when the next page is empty,
   // which `isDone` alone does not guarantee.
-  const nextPage = useQuery(
+  const nextPage = useCachedQuery(
     api.creditCardStatements.listStatements,
     currentPage && !currentPage.isDone
       ? {
@@ -217,6 +223,7 @@ export default function StatementsList() {
   const goToPreviousPage = () => setCursors((prev) => prev.slice(0, -1));
 
   const handleRetry = async (statementId: Id<"creditCardStatements">) => {
+    if (!guardWrite()) return;
     try {
       await retryStatement({ statementId });
     } catch (error) {
@@ -233,6 +240,7 @@ export default function StatementsList() {
       statement={statement}
       onView={() => navigate(`/credit-card/statements/${statement._id}`)}
       onRetry={() => handleRetry(statement._id)}
+      canWrite={canWrite}
     />
   );
 

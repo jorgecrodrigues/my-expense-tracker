@@ -1,5 +1,8 @@
 import React from "react";
 import { useMutation } from "convex/react";
+import useOfflineWrites, {
+  OFFLINE_WRITE_MESSAGE,
+} from "@/shared/offline/useOfflineWrites";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -17,9 +20,13 @@ export default function useUploadExpenseFiles(expenseId: Id<"expenses">) {
   const generateUploadUrl = useMutation(api.expensesfiles.generateUploadUrl);
   const sendFile = useMutation(api.expensesfiles.sendFile);
   const [uploading, setUploading] = React.useState(false);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
   const uploadFile = React.useCallback(
     async (file: File) => {
+      if (!guardWrite()) {
+        throw new Error(OFFLINE_WRITE_MESSAGE);
+      }
       const uploadUrl = await generateUploadUrl();
       const response = await fetch(uploadUrl, {
         method: "POST",
@@ -34,7 +41,7 @@ export default function useUploadExpenseFiles(expenseId: Id<"expenses">) {
       };
       await sendFile({ expenseId, storageId, filename: file.name });
     },
-    [expenseId, generateUploadUrl, sendFile],
+    [canWrite, expenseId, generateUploadUrl, guardWrite, sendFile],
   );
 
   const upload = React.useCallback(
@@ -59,5 +66,5 @@ export default function useUploadExpenseFiles(expenseId: Id<"expenses">) {
     [uploadFile],
   );
 
-  return { upload, uploading };
+  return { upload, uploading, canWrite };
 }

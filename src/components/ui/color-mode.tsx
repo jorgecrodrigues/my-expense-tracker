@@ -10,9 +10,33 @@ import { LuMoon, LuSun } from "react-icons/lu";
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ColorModeProviderProps extends ThemeProviderProps {}
 
-export function ColorModeProvider(props: ColorModeProviderProps) {
+const THEME_COLOR = {
+  light: "#f5f7f6",
+  dark: "#111111",
+} as const;
+
+function ThemeColorSync() {
+  const { colorMode } = useColorMode();
+
+  React.useEffect(() => {
+    const color = colorMode === "dark" ? THEME_COLOR.dark : THEME_COLOR.light;
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute("content", color));
+  }, [colorMode]);
+
+  return null;
+}
+
+export function ColorModeProvider({
+  children,
+  ...props
+}: ColorModeProviderProps) {
   return (
-    <ThemeProvider attribute="class" disableTransitionOnChange {...props} />
+    <ThemeProvider attribute="class" disableTransitionOnChange {...props}>
+      <ThemeColorSync />
+      {children}
+    </ThemeProvider>
   );
 }
 

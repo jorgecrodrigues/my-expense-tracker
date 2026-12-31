@@ -17,6 +17,17 @@ let viewer: Viewer | undefined;
 const signOut = vi.fn();
 
 vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+
   useQuery: () => viewer,
 }));
 

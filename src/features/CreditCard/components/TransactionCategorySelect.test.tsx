@@ -16,6 +16,17 @@ const { updateMock, toasterMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+
   useMutation: () => updateMock,
 }));
 

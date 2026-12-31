@@ -1,17 +1,15 @@
 {
+  "id": "/",
   "name": "My Expenses Tracker",
-  "short_name": "MyExpensesTracker",
+  "short_name": "MyExpenses",
   "description": "Expense tracking application",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "orientation": "portrait-primary",
+  "background_color": "#f5f7f6",
+  "theme_color": "#f5f7f6",
+  "orientation": "any",
   "lang": "en-US",
-
-  "apple-mobile-web-app-capable": "yes",
-  "apple-mobile-web-app-status-bar-style": "black-translucent",
-  
   "icons": [
     {
       "src": "favicon.svg",
@@ -23,7 +21,19 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",

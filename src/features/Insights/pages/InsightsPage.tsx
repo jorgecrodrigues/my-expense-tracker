@@ -1,5 +1,5 @@
 import React from "react";
-import { useQuery } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
 import { useSearchParams } from "wouter";
 import {
   Button,
@@ -54,9 +54,9 @@ export default function InsightsPage() {
   const offsetMinutes = offsetOf(year);
   const request = { year, includeCardBills, offsetMinutes };
 
-  const live = useQuery(api.insights.getYearInsights, request);
+  const live = useCachedQuery(api.insights.getYearInsights, request);
   const data = useLatestDefined(live);
-  const previous = useQuery(
+  const previous = useCachedQuery(
     api.insights.getYearInsights,
     year > MIN_REPORT_YEAR
       ? { year: year - 1, includeCardBills, offsetMinutes: offsetOf(year - 1) }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { createRootMock, renderIntoRootMock, ConvexReactClientMock } = vi.hoisted(
@@ -22,6 +23,14 @@ vi.mock("react-dom/client", () => ({
 
 vi.mock("convex/react", () => ({
   ConvexReactClient: ConvexReactClientMock,
+}));
+
+vi.mock("virtual:pwa-register", () => ({
+  registerSW: vi.fn(),
+}));
+
+vi.mock("@/shared/offline/OfflineProvider", () => ({
+  OfflineProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
 vi.mock("@convex-dev/auth/react", () => ({

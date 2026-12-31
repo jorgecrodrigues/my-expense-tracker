@@ -1,5 +1,6 @@
 import React from "react";
 import { useMutation } from "convex/react";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import { toaster } from "@/components/ui/toaster";
 import CategoryCombobox from "@/shared/components/CategoryCombobox";
 import { api } from "../../../../convex/_generated/api";
@@ -21,6 +22,7 @@ export default function TransactionCategorySelect({
     api.creditCardStatements.updateTransactionCategory,
   );
   const [saving, setSaving] = React.useState(false);
+  const { canWrite, guardWrite } = useOfflineWrites();
   // Remounting drops a choice the server rejected and shows the saved one.
   const [resetKey, setResetKey] = React.useState(0);
 
@@ -34,6 +36,7 @@ export default function TransactionCategorySelect({
 
   const handleSelect = async (next: string) => {
     if (next === category) return;
+    if (!guardWrite()) return;
     setSaving(true);
     try {
       await updateCategory({ transactionId, category: next });
@@ -58,7 +61,7 @@ export default function TransactionCategorySelect({
       helperText={null}
       size="xs"
       clearable={false}
-      disabled={saving}
+      disabled={saving || !canWrite}
       onSelect={handleSelect}
       inputProps={{
         "aria-label": `Category of ${description}`,

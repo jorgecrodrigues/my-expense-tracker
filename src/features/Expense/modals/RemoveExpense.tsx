@@ -8,6 +8,7 @@ import {
   Portal,
 } from "@chakra-ui/react";
 import { useMutation } from "convex/react";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import { IconTrash } from "@tabler/icons-react";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import { api } from "../../../../convex/_generated/api";
@@ -26,8 +27,10 @@ export default function RemoveExpenseDialog(props: RemoveExpenseProps) {
   const { expense, ...rest } = props;
 
   const deleteExpense = useMutation(api.expenses.deleteExpense);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
   const handleDelete = () => {
+    if (!guardWrite()) return;
     deleteExpense({ id: expense._id });
   };
 
@@ -45,6 +48,7 @@ export default function RemoveExpenseDialog(props: RemoveExpenseProps) {
           title="Delete Expense"
           variant="ghost"
           colorPalette="red"
+          disabled={!canWrite}
         >
           <IconTrash />
         </IconButton>
@@ -71,6 +75,7 @@ export default function RemoveExpenseDialog(props: RemoveExpenseProps) {
                 colorPalette="red"
                 size="xs"
                 onClick={handleDelete}
+                disabled={!canWrite}
               >
                 Delete
               </Button>

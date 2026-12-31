@@ -11,7 +11,9 @@ import {
   Portal,
   SimpleGrid,
 } from "@chakra-ui/react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import CategoryCombobox from "@/shared/components/CategoryCombobox";
@@ -37,9 +39,10 @@ export default function CreateOrEditExpenseDialog(
 
   const [open, setOpen] = React.useState<boolean>(false);
 
-  const user = useQuery(api.users.viewer);
+  const user = useCachedQuery(api.users.viewer);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
-  const expenseCategoryOptions = useQuery(
+  const expenseCategoryOptions = useCachedQuery(
     api.expenses.getExpenseCategoryOptions,
   );
   const addExpense = useMutation(api.expenses.addExpense);
@@ -47,6 +50,7 @@ export default function CreateOrEditExpenseDialog(
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (!guardWrite()) return;
 
     const formData = new FormData(event.target as HTMLFormElement);
     const formValues = Object.fromEntries(formData.entries());
@@ -124,11 +128,12 @@ export default function CreateOrEditExpenseDialog(
             aria-label="Edit Expense"
             title="Edit Expense"
             variant="ghost"
+            disabled={!canWrite}
           >
             <IconEdit />
           </IconButton>
         ) : (
-          <Button size="sm">
+          <Button size="sm" disabled={!canWrite}>
             Add Expense <IconPlus />
           </Button>
         )}
@@ -266,10 +271,7 @@ export default function CreateOrEditExpenseDialog(
               <Dialog.ActionTrigger asChild>
                 <Button variant="plain">Cancel</Button>
               </Dialog.ActionTrigger>
-              <Button
-                type="submit"
-                variant="solid"
-              >
+              <Button type="submit" variant="solid" disabled={!canWrite}>
                 {expense ? "Save Changes" : "Add Expense"}
               </Button>
             </Dialog.Footer>

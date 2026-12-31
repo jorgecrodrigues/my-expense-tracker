@@ -1,5 +1,6 @@
 import React from "react";
-import { usePaginatedQuery, useQuery } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
+import useCachedPaginatedQuery from "@/shared/offline/useCachedPaginatedQuery";
 import {
   Badge,
     Button,
@@ -47,14 +48,14 @@ export default function TransactionsTable({
 }) {
   const isMobile = useIsMobile();
   const [categoryFilter, setCategoryFilter] = React.useState(ALL_CATEGORIES);
-  const { results, status, loadMore } = usePaginatedQuery(
+  const { results, status, loadMore } = useCachedPaginatedQuery(
     api.creditCardStatements.listTransactions,
     categoryFilter === ALL_CATEGORIES
       ? { statementId }
       : { statementId, category: categoryFilter },
     { initialNumItems: PER_PAGE },
   );
-  const customCategories = useQuery(
+  const customCategories = useCachedQuery(
     api.creditCardStatements.listCustomCategories,
   );
   const categoryOptions = React.useMemo(

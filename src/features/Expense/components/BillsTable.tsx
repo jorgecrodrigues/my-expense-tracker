@@ -1,5 +1,6 @@
 import React from "react";
 import { useMutation } from "convex/react";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import {
   Badge,
   Box,
@@ -95,11 +96,13 @@ function BillStatus({
   expense,
   status,
   updating,
+  canWrite,
   onTogglePaid,
 }: {
   expense: Expense;
   status: ExpenseStatus;
   updating: boolean;
+  canWrite: boolean;
   onTogglePaid: () => void;
 }) {
   const badge = STATUS_BADGE[status];
@@ -124,6 +127,7 @@ function BillStatus({
         aria-label={`Mark ${expense.name} as ${paid ? "unpaid" : "paid"}`}
         title={paid ? "Mark as unpaid" : "Mark as paid"}
         loading={updating}
+        disabled={!canWrite}
         onClick={onTogglePaid}
       >
         {paid ? <IconArrowBackUp /> : <IconCheck />}
@@ -137,6 +141,7 @@ function BillCard({
   status,
   selected,
   updating,
+  canWrite,
   onSelectedChange,
   onTogglePaid,
   category,
@@ -148,6 +153,7 @@ function BillCard({
   status: ExpenseStatus;
   selected: boolean;
   updating: boolean;
+  canWrite: boolean;
   onSelectedChange: (checked: boolean) => void;
   onTogglePaid: () => void;
   category?: string;
@@ -215,6 +221,7 @@ function BillCard({
                 expense={expense}
                 status={status}
                 updating={updating}
+                canWrite={canWrite}
                 onTogglePaid={onTogglePaid}
               />
               <CategoryLabel
@@ -390,6 +397,7 @@ export default function BillsTable({
   );
 
   const setExpensesPaid = useMutation(api.expenses.setExpensesPaid);
+  const { canWrite, guardWrite } = useOfflineWrites();
   const isMobile = useIsMobile();
 
   const withStatus = React.useMemo(
@@ -491,6 +499,7 @@ export default function BillsTable({
       .filter((expense) => Boolean(expense.paidAt) !== paid)
       .map((expense) => expense._id);
     if (ids.length === 0) return;
+    if (!guardWrite()) return;
 
     setUpdating(ids, true);
     try {
@@ -612,7 +621,7 @@ export default function BillsTable({
             <Button
               size="xs"
               loading={isBulkUpdating}
-              disabled={selectedUnpaid === 0}
+              disabled={selectedUnpaid === 0 || !canWrite}
               onClick={() => updateSelected(true)}
             >
               Mark as paid
@@ -621,7 +630,7 @@ export default function BillsTable({
               size="xs"
               variant="outline"
               loading={isBulkUpdating}
-              disabled={selectedPaid === 0}
+              disabled={selectedPaid === 0 || !canWrite}
               onClick={() => updateSelected(false)}
             >
               Mark as unpaid
@@ -693,6 +702,7 @@ export default function BillsTable({
                   status={status}
                   selected={selectedIds.has(expense._id)}
                   updating={updatingIds.has(expense._id)}
+                  canWrite={canWrite}
                   onSelectedChange={(checked) =>
                     toggleRow(expense._id, checked)
                   }
@@ -824,6 +834,7 @@ export default function BillsTable({
                         expense={expense}
                         status={status}
                         updating={updatingIds.has(expense._id)}
+                        canWrite={canWrite}
                         onTogglePaid={() => toggleOnePaid(expense, status)}
                       />
                     </Table.Cell>

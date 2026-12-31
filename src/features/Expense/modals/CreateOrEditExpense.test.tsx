@@ -19,6 +19,17 @@ const addMock = vi.fn().mockResolvedValue(undefined);
 const updateMock = vi.fn().mockResolvedValue(undefined);
 
 vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+
   useMutation: (fn: string) => {
     if (fn === "addExpense") return addMock;
     if (fn === "updateExpense") return updateMock;

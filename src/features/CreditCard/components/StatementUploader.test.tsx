@@ -94,7 +94,11 @@ vi.mock("@tabler/icons-react", () => ({
 vi.mock("@/components/ui/toaster", () => ({ toaster: toasterMock }));
 
 vi.mock("../hooks/useUploadStatement", () => ({
-  default: () => ({ upload: uploadMock, uploading: uploadState.uploading }),
+  default: () => ({
+    upload: uploadMock,
+    uploading: uploadState.uploading,
+    canWrite: true,
+  }),
 }));
 
 import StatementUploader from "./StatementUploader";

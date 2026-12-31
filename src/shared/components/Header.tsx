@@ -1,3 +1,4 @@
+import React from "react";
 import {
   Avatar,
   Box,
@@ -9,18 +10,39 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { popoverContentMotion } from "@/shared/animation/chakraMotion";
 import { ColorModeButton } from "@/components/ui/color-mode";
 import { BrandIcon } from "./icons/BrandIcon";
 import { IconChevronDown, IconLogout } from "@tabler/icons-react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
+import { useOptionalOfflineState } from "@/shared/offline/OfflineProvider";
+import { clearAllQueryCache } from "@/shared/offline/queryCache";
+import { clearOfflineUserId } from "@/shared/offline/session";
 
 export default function Header() {
   const { signOut } = useAuthActions();
+  const offline = useOptionalOfflineState();
 
-  const user = useQuery(api.users.viewer);
+  const user = useCachedQuery(api.users.viewer);
+
+  React.useEffect(() => {
+    if (user?._id) offline?.rememberUserId(user._id);
+  }, [offline, user]);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } finally {
+      if (offline) {
+        await offline.clearOfflineState();
+      } else {
+        clearOfflineUserId();
+        await clearAllQueryCache();
+      }
+    }
+  };
 
   const displayName = user?.name || "Guest";
   const email = user?.email || "Not provided";
@@ -164,7 +186,7 @@ export default function Header() {
                       colorPalette="red"
                       justifyContent="flex-start"
                       size="sm"
-                      onClick={() => signOut()}
+                      onClick={() => void handleSignOut()}
                     >
                       <Icon as={IconLogout} boxSize={4} />
                       Sign out
