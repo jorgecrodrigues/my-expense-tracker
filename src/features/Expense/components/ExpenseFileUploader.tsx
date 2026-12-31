@@ -36,12 +36,12 @@ interface ExpenseFileUploaderProps {
 export default function ExpenseFileUploader({
   expenseId,
 }: ExpenseFileUploaderProps) {
-  const { upload, uploading } = useUploadExpenseFiles(expenseId);
+  const { upload, uploading, canWrite } = useUploadExpenseFiles(expenseId);
   const fileUpload = useFileUpload({
     maxFiles: MAX_EXPENSE_FILES_PER_UPLOAD,
     maxFileSize: MAX_EXPENSE_FILE_SIZE,
     accept: ACCEPTED_EXPENSE_FILE_TYPES,
-    disabled: uploading,
+    disabled: uploading || !canWrite,
   });
   const { acceptedFiles, rejectedFiles } = fileUpload;
 
@@ -165,6 +165,7 @@ export default function ExpenseFileUploader({
               size="sm"
               loading={uploading}
               loadingText="Uploading..."
+              disabled={!canWrite}
               onClick={handleUpload}
             >
               <IconUpload />

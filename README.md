@@ -10,6 +10,8 @@ A personal expense tracker: record spending by month, explore dashboards with ch
 - **Expense list** — Paginated list with search, month navigation, sorting, and actions (create, edit, duplicate, remove, manage attachments).
 - **Dashboard** — Month/year views and optional category filter; charts built with Chakra UI Charts / Recharts.
 - **Attachments** — Files linked to expenses (`expensesFiles` + Convex storage).
+- **PWA** — Installable app shell with a service worker. After a production build, the UI can open offline.
+- **Read-only offline cache** — Last successful query results are stored in IndexedDB so previously visited screens can be viewed without a connection.
 - **Bank accounts (dev data)** — Optional seed mutations for sample bank accounts and cards.
 
 ## Tech stack
@@ -48,6 +50,25 @@ The `@/` path alias maps to `src/*` (see `vite.config.ts` and `tsconfig.app.json
 | `/about` | About |
 
 Unauthenticated users see the sign-in screen instead of the main app shell.
+
+## PWA and offline viewing
+
+The production build (`npm run build` + `npm run preview`, or a deployed host) registers a service worker that caches the HTML/JS/CSS shell. `npm run dev` does **not** enable the service worker, so HMR stays reliable.
+
+Convex does **not** offer an official offline-first mode. Queries and mutations are cached in memory for the current session only. This app adds a **read-only** layer on top:
+
+1. Sign in while online so the app can store your user id and query snapshots.
+2. Reload without a network connection. The cached shell opens, and screens that were loaded before show the last snapshot.
+3. Writes stay disabled while offline or while the Convex websocket is disconnected: create/edit/delete expenses, mark paid, upload PDFs/files, retry statement processing, and request AI analysis.
+
+Limitations:
+
+- Sign-in, mutations, file uploads/downloads, and Gemini analysis still need a network connection.
+- Convex Storage URLs are not cached (they expire). File lists can show metadata; downloads need the network.
+- Snapshots are namespaced per user and cleared on sign-out.
+- There is no offline write queue, CRDT sync, or local Convex runtime.
+
+To verify locally: build, preview, visit dashboard/expenses/credit-card/insights, then use DevTools offline mode and reload.
 
 ## Running the app
 
@@ -194,7 +215,7 @@ Sign-in is handled by Convex Auth with the GitHub provider (`convex/auth.ts`). E
 |---------|-------------|
 | `npm run dev` | Start Vite dev server (HMR) |
 | `npm run build` | Typecheck (`tsc -b`) and production build |
-| `npm run preview` | Preview production build locally |
+| `npm run preview` | Preview production build locally (needed to test the PWA / service worker) |
 | `npm run lint` | ESLint |
 | `npm run test` | Vitest (single run) |
 | `npm run test:coverage` | Vitest with coverage |

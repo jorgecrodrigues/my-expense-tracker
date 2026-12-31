@@ -13,6 +13,7 @@ import {
 } from "@chakra-ui/react";
 import { IconDownload, IconTrash } from "@tabler/icons-react";
 import { useMutation } from "convex/react";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { toaster } from "@/components/ui/toaster";
@@ -214,8 +215,10 @@ function DownloadFileButton({ file }: FileActionProps) {
 function DeleteFileButton({ file }: FileActionProps) {
   const [loading, setLoading] = React.useState(false);
   const deleteFile = useMutation(api.expensesfiles.deleteExpenseFile);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
   const handleDelete = async () => {
+    if (!guardWrite()) return;
     setLoading(true);
     try {
       await deleteFile({ fileId: file._id });
@@ -240,6 +243,7 @@ function DeleteFileButton({ file }: FileActionProps) {
           variant="ghost"
           size="sm"
           colorPalette="red"
+          disabled={!canWrite}
         >
           <IconTrash />
         </IconButton>

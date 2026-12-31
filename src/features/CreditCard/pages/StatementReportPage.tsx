@@ -1,4 +1,6 @@
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import {
   Alert,
   Box,
@@ -34,10 +36,11 @@ import {
 export default function StatementReportPage() {
   const { statementId = "" } = useParams<{ statementId: string }>();
   const [, navigate] = useLocation();
-  const data = useQuery(api.creditCardStatements.getStatementReport, {
+  const data = useCachedQuery(api.creditCardStatements.getStatementReport, {
     statementId,
   });
   const retryStatement = useMutation(api.creditCardStatements.retryStatement);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
   const backButton = (
     <Button variant="ghost" size="sm" onClick={() => navigate("/credit-card")}>
@@ -72,6 +75,7 @@ export default function StatementReportPage() {
   const mismatch = getTotalMismatchCents(statement);
 
   const handleRetry = async () => {
+    if (!guardWrite()) return;
     try {
       await retryStatement({ statementId: statement._id });
     } catch (error) {
@@ -126,7 +130,7 @@ export default function StatementReportPage() {
               {statement.errorMessage ?? "Unexpected error."}
             </Alert.Description>
           </Alert.Content>
-          <Button size="sm" variant="surface" onClick={handleRetry}>
+          <Button size="sm" variant="surface" onClick={handleRetry} disabled={!canWrite}>
             <IconRefresh />
             Process again
           </Button>

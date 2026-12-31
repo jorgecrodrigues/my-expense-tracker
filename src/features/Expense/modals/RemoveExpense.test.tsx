@@ -15,12 +15,27 @@ vi.mock("../../../../convex/_generated/api", () => ({
 const deleteMock = vi.fn().mockResolvedValue(undefined);
 
 vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+
   useMutation: () => deleteMock,
 }));
 
 vi.mock("@/shared/animation/chakraMotion", () => ({
   dialogBackdropMotion: {},
   dialogContentMotion: {},
+}));
+
+vi.mock("@/components/ui/toaster", () => ({
+  toaster: { create: vi.fn() },
 }));
 
 vi.mock("@tabler/icons-react", () => ({

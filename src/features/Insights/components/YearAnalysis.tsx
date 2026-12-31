@@ -1,5 +1,6 @@
 import React from "react";
 import { useMutation } from "convex/react";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import {
   Alert,
   Box,
@@ -67,6 +68,7 @@ interface YearAnalysisProps {
 
 export default function YearAnalysis({ analysis, request, disabled }: YearAnalysisProps) {
   const requestAnalysis = useMutation(api.insights.requestAnalysis);
+  const { canWrite, guardWrite } = useOfflineWrites();
   const [sending, setSending] = React.useState(false);
   const [now, setNow] = React.useState(() => Date.now());
 
@@ -90,6 +92,7 @@ export default function YearAnalysis({ analysis, request, disabled }: YearAnalys
       : undefined;
 
   const generate = async () => {
+    if (!guardWrite()) return;
     setSending(true);
     try {
       await requestAnalysis(request);
@@ -126,7 +129,7 @@ export default function YearAnalysis({ analysis, request, disabled }: YearAnalys
             onClick={generate}
             loading={processing}
             loadingText="Analyzing"
-            disabled={disabled}
+            disabled={disabled || !canWrite}
           >
             {analysis?.content ? <IconRefresh /> : <IconSparkles />}
             {analysis?.content ? "Generate again" : "Analyze with AI"}

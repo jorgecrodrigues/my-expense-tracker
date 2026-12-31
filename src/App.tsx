@@ -4,9 +4,10 @@ import Header from "@/shared/components/Header";
 import Sidebar from "@/shared/components/Sidebar";
 import MobileNav from "@/shared/components/MobileNav";
 import { Route, Switch } from "wouter";
-import { AuthLoading, Authenticated, Unauthenticated } from "convex/react";
 import { Box, Center } from "@chakra-ui/react";
 import Logo from "@/shared/components/Logo";
+import OfflineSessionGate from "@/shared/offline/OfflineSessionGate";
+import ConnectionBanner from "@/shared/offline/ConnectionBanner";
 
 const HomePage = lazy(() => import("@/features/Home/pages/HomePage"));
 const DashboardPage = lazy(
@@ -34,71 +35,80 @@ function RouteFallback() {
   );
 }
 
+function AuthenticatedApp() {
+  return (
+    <AppGrid
+      header={
+        <>
+          <Header />
+          <ConnectionBanner />
+        </>
+      }
+      sidebar={
+        <>
+          <Box hideBelow="md" h="full">
+            <Sidebar />
+          </Box>
+          <Box hideFrom="md">
+            <MobileNav />
+          </Box>
+        </>
+      }
+      children={
+        <Box
+          px={{ base: 3, md: 5 }}
+          py={{ base: 4, md: "30px" }}
+          minH="full"
+          bg="bg.canvas"
+        >
+          <Box maxW="8xl" mx="auto">
+            <Suspense fallback={<RouteFallback />}>
+              <Switch>
+                <Route path="/" component={HomePage} />
+                <Route path="/dashboard" component={DashboardPage} />
+                <Route
+                  path="/dashboard/month/:month/year/:year"
+                  component={DashboardPage}
+                />
+                <Route
+                  path="/dashboard/month/:month/year/:year/category/:category"
+                  component={DashboardPage}
+                />
+                <Route path="/expenses" component={ExpensePage} />
+                {/* <Route path="/bank-accounts" component={BankAccountPage} /> */}
+                <Route path="/credit-card" component={CreditCardPage} />
+                <Route
+                  path="/credit-card/statements/:statementId"
+                  component={StatementReportPage}
+                />
+                <Route path="/insights" component={InsightsPage} />
+                <Route path="/about" component={AboutPage} />
+                <Route>
+                  <h2>404 - Page Not Found</h2>
+                </Route>
+              </Switch>
+            </Suspense>
+          </Box>
+        </Box>
+      }
+    />
+  );
+}
+
 export default function App() {
   return (
-    <>
-      <AuthLoading>
+    <OfflineSessionGate
+      loading={
         <Center height="100vh">
           <Logo loading={true} />
         </Center>
-      </AuthLoading>
-      <Authenticated>
-        <AppGrid
-          header={<Header />}
-          sidebar={
-            <>
-              <Box hideBelow="md" h="full">
-                <Sidebar />
-              </Box>
-              <Box hideFrom="md">
-                <MobileNav />
-              </Box>
-            </>
-          }
-          children={
-            <Box
-              px={{ base: 3, md: 5 }}
-              py={{ base: 4, md: "30px" }}
-              minH="full"
-              bg="bg.canvas"
-            >
-              <Box maxW="8xl" mx="auto">
-                <Suspense fallback={<RouteFallback />}>
-                  <Switch>
-                    <Route path="/" component={HomePage} />
-                    <Route path="/dashboard" component={DashboardPage} />
-                    <Route
-                      path="/dashboard/month/:month/year/:year"
-                      component={DashboardPage}
-                    />
-                    <Route
-                      path="/dashboard/month/:month/year/:year/category/:category"
-                      component={DashboardPage}
-                    />
-                    <Route path="/expenses" component={ExpensePage} />
-                    {/* <Route path="/bank-accounts" component={BankAccountPage} /> */}
-                    <Route path="/credit-card" component={CreditCardPage} />
-                    <Route
-                      path="/credit-card/statements/:statementId"
-                      component={StatementReportPage}
-                    />
-                    <Route path="/insights" component={InsightsPage} />
-                    <Route path="/about" component={AboutPage} />
-                    <Route>
-                      <h2>404 - Page Not Found</h2>
-                    </Route>
-                  </Switch>
-                </Suspense>
-              </Box>
-            </Box>
-          }
-        />
-      </Authenticated>
-      <Unauthenticated>
+      }
+      authenticated={<AuthenticatedApp />}
+      unauthenticated={
         <Suspense fallback={<RouteFallback />}>
           <SignIn />
         </Suspense>
-      </Unauthenticated>
-    </>
+      }
+    />
   );
 }

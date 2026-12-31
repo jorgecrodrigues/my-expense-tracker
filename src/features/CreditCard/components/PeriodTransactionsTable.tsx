@@ -1,5 +1,5 @@
 import React from "react";
-import { useQuery } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
 import { Box, HStack, Stack, Text } from "@chakra-ui/react";
 import Panel, { PanelTitle } from "@/shared/components/Panel";
 import { api } from "../../../../convex/_generated/api";
@@ -44,7 +44,7 @@ export default function PeriodTransactionsTable({
   periodLabel,
 }: PeriodTransactionsTableProps) {
   const hasSelection = monthIndex !== undefined || category !== undefined;
-  const transactions = useQuery(
+  const transactions = useCachedQuery(
     api.creditCardStatements.listPeriodTransactions,
     hasSelection
       ? {
@@ -54,7 +54,7 @@ export default function PeriodTransactionsTable({
         }
       : "skip",
   );
-  const customCategories = useQuery(
+  const customCategories = useCachedQuery(
     api.creditCardStatements.listCustomCategories,
   );
   const categoryOptions = React.useMemo(

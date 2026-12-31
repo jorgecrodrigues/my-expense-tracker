@@ -22,6 +22,17 @@ vi.mock("../../../../convex/_generated/api", () => ({
 }));
 
 vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+
   useQuery: (fn: string, args: { year: number }) => {
     useQueryMock(fn, args);
     return args.year === state.previousYear ? state.previous : state.data;

@@ -1,5 +1,8 @@
 import React from "react";
 import { useMutation } from "convex/react";
+import useOfflineWrites, {
+  OFFLINE_WRITE_MESSAGE,
+} from "@/shared/offline/useOfflineWrites";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import type { CreditCardIssuer } from "../../../../convex/lib/creditCardValidators";
@@ -14,12 +17,16 @@ export default function useUploadStatement() {
   );
   const createStatement = useMutation(api.creditCardStatements.createStatement);
   const [uploading, setUploading] = React.useState(false);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
   const upload = React.useCallback(
     async (
       file: File,
       issuer: CreditCardIssuer,
     ): Promise<Id<"creditCardStatements">> => {
+      if (!guardWrite()) {
+        throw new Error(OFFLINE_WRITE_MESSAGE);
+      }
       setUploading(true);
       try {
         const uploadUrl = await generateUploadUrl();
@@ -45,8 +52,8 @@ export default function useUploadStatement() {
         setUploading(false);
       }
     },
-    [generateUploadUrl, createStatement],
+    [canWrite, createStatement, generateUploadUrl, guardWrite],
   );
 
-  return { upload, uploading };
+  return { upload, uploading, canWrite };
 }

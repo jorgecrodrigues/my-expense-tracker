@@ -1,4 +1,4 @@
-import { useQuery } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
 import { api } from "../../../../convex/_generated/api";
 import { toDateInputValue } from "../utils/recurrence";
 
@@ -8,7 +8,7 @@ import { toDateInputValue } from "../utils/recurrence";
  * because dates are bucketed by local time on the client.
  */
 export default function useMonthExpenses(year: number, monthIndex: number) {
-  return useQuery(api.expenses.getExpensesInRange, {
+  return useCachedQuery(api.expenses.getExpensesInRange, {
     start: toDateInputValue(new Date(year, monthIndex - 1, 0)),
     end: toDateInputValue(new Date(year, monthIndex + 1, 2)),
   });

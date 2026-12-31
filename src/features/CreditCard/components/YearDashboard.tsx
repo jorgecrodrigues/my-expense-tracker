@@ -1,5 +1,5 @@
 import React from "react";
-import { useQuery } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
 import {
   Box,
   Button,
@@ -60,7 +60,7 @@ export default function YearDashboard() {
     selectCategory,
   } = useYearDashboardParams();
   const [currentYear] = React.useState(() => new Date().getFullYear());
-  const years = useQuery(api.creditCardStatements.listStatementYears);
+  const years = useCachedQuery(api.creditCardStatements.listStatementYears);
 
   const urlYear =
     yearParam !== undefined && clampYear(yearParam) === yearParam
@@ -69,7 +69,7 @@ export default function YearDashboard() {
   const year =
     urlYear ?? (years === undefined ? undefined : (years[0] ?? currentYear));
 
-  const liveReport = useQuery(
+  const liveReport = useCachedQuery(
     api.creditCardStatements.getYearReport,
     year === undefined ? "skip" : { year, category },
   );

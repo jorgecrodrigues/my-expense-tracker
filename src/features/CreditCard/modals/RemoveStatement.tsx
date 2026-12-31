@@ -6,6 +6,7 @@ import {
   Portal,
 } from "@chakra-ui/react";
 import { useMutation } from "convex/react";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import { IconTrash } from "@tabler/icons-react";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import { api } from "../../../../convex/_generated/api";
@@ -26,8 +27,10 @@ export default function RemoveStatementDialog({
   onRemoved,
 }: RemoveStatementProps) {
   const deleteStatement = useMutation(api.creditCardStatements.deleteStatement);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
   const handleDelete = async () => {
+    if (!guardWrite()) return;
     try {
       await deleteStatement({ statementId: statement._id });
       onRemoved?.();
@@ -58,6 +61,7 @@ export default function RemoveStatementDialog({
           variant="ghost"
           size="sm"
           colorPalette="red"
+          disabled={!canWrite}
         >
           <IconTrash />
         </IconButton>
@@ -84,6 +88,7 @@ export default function RemoveStatementDialog({
                 colorPalette="red"
                 size="xs"
                 onClick={handleDelete}
+                disabled={!canWrite}
               >
                 Delete
               </Button>
