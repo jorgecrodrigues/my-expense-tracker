@@ -28,6 +28,20 @@ describe("queryCache", () => {
     expect(entry?.savedAt).toBeGreaterThan(0);
   });
 
+  it("saves a result once, however many components receive it", async () => {
+    const data = [{ id: "a" }];
+    const first = await writeQueryCache("user1", "expenses:get", {}, data);
+    expect(await writeQueryCache("user1", "expenses:get", {}, data)).toBe(first);
+
+    const next = await writeQueryCache("user1", "expenses:get", {}, [
+      { id: "b" },
+    ]);
+    expect(next).not.toBe(first);
+    expect((await readQueryCache("user1", "expenses:get", {}))?.data).toEqual([
+      { id: "b" },
+    ]);
+  });
+
   it("does not return another user's snapshot", async () => {
     await writeQueryCache("user1", "expenses:get", {}, ["mine"]);
     expect(await readQueryCache("user2", "expenses:get", {})).toBeUndefined();

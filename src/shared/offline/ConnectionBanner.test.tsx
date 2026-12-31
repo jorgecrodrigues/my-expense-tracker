@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 let online = true;
@@ -35,13 +35,21 @@ vi.mock("@chakra-ui/react", () => ({
 
 import ConnectionBanner from "./ConnectionBanner";
 
+function wait(milliseconds: number) {
+  act(() => {
+    vi.advanceTimersByTime(milliseconds);
+  });
+}
+
 beforeEach(() => {
+  vi.useFakeTimers();
   online = true;
   connected = true;
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe("ConnectionBanner", () => {
@@ -54,5 +62,48 @@ describe("ConnectionBanner", () => {
     online = false;
     render(<ConnectionBanner />);
     expect(screen.getByText("You're offline")).toBeInTheDocument();
+  });
+
+  it("stays hidden when the connection comes back quickly", () => {
+    connected = false;
+    const { rerender } = render(<ConnectionBanner />);
+    wait(2900);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    connected = true;
+    rerender(<ConnectionBanner />);
+    wait(10_000);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("appears when the connection stays down", () => {
+    connected = false;
+    render(<ConnectionBanner />);
+    wait(3000);
+    expect(screen.getByText("Reconnecting")).toBeInTheDocument();
+  });
+
+  it("stays long enough to be read when the problem ends right after", () => {
+    connected = false;
+    const { rerender } = render(<ConnectionBanner />);
+    wait(3000);
+
+    connected = true;
+    rerender(<ConnectionBanner />);
+    wait(3900);
+    expect(screen.getByText("Reconnecting")).toBeInTheDocument();
+
+    wait(100);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("leaves at once when it was already on screen long enough", () => {
+    online = false;
+    const { rerender } = render(<ConnectionBanner />);
+    wait(10_000);
+
+    online = true;
+    rerender(<ConnectionBanner />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });
