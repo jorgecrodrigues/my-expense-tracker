@@ -23,7 +23,9 @@ import {
   type Expense,
   type GroupTotals,
 } from "@/features/Dashboard/utils/dashboardMetrics";
+import { projectYearSpending } from "@/features/Dashboard/utils/yearProjection";
 import MonthlyStackedBarChart from "./MonthlyStackedBarChart";
+import MonthlyProjectionValues from "./MonthlyProjectionValues";
 
 const SEARCH_THRESHOLD = 8;
 
@@ -32,6 +34,8 @@ interface CategoryDetailProps {
   year: number;
   /** Expenses of `category` in `year` (undefined while loading). */
   expenses?: Expense[];
+  /** Expenses of `category` in `year - 1`, used for the year-end projection. */
+  previousYearExpenses?: Expense[];
   selectedMonthIndex: number;
   onSelectMonth: (monthIndex: number) => void;
   onClose: () => void;
@@ -106,6 +110,7 @@ export default function CategoryDetail({
   category,
   year,
   expenses,
+  previousYearExpenses,
   selectedMonthIndex,
   onSelectMonth,
   onClose,
@@ -113,6 +118,7 @@ export default function CategoryDetail({
 }: CategoryDetailProps) {
   const [hiddenNames, setHiddenNames] = React.useState<Set<string>>(new Set());
   const [search, setSearch] = React.useState("");
+  const [showProjectionValues, setShowProjectionValues] = React.useState(false);
 
   const bills = React.useMemo(
     () => (expenses ? groupBy(expenses, (expense) => expense.name, now) : []),
@@ -134,6 +140,15 @@ export default function CategoryDetail({
     const keyByName = new Map(
       visible.map((bill, index) => [bill.key, `k${index}`]),
     );
+    const visibleExpenses = (expenses ?? []).filter((expense) =>
+      keyByName.has(expense.name),
+    );
+    const visiblePrevious =
+      hiddenNames.size === 0
+        ? (previousYearExpenses ?? [])
+        : (previousYearExpenses ?? []).filter((expense) =>
+            keyByName.has(expense.name),
+          );
     return {
       series: visible.map((bill, index) => ({
         id: `k${index}`,
@@ -141,12 +156,18 @@ export default function CategoryDetail({
         color: generateColorByString(bill.key),
       })),
       data: getMonthlyAmountsByKey(
-        (expenses ?? []).filter((expense) => keyByName.has(expense.name)),
+        visibleExpenses,
         year,
         (expense) => keyByName.get(expense.name) ?? "",
       ),
+      projection: projectYearSpending(
+        visibleExpenses,
+        visiblePrevious,
+        year,
+        now,
+      ),
     };
-  }, [bills, expenses, hiddenNames, year]);
+  }, [bills, expenses, hiddenNames, now, previousYearExpenses, year]);
 
   const filteredBills = React.useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -187,6 +208,9 @@ export default function CategoryDetail({
           <PanelTitle>{category} · {year}</PanelTitle>
           <Text fontSize="sm" color="fg.muted">
             Breakdown of the year by bill
+            {expenses && chartData.projection
+              ? ` · Previous year projection ${formatBRL(chartData.projection.estimatedYearTotal)}`
+              : ""}
           </Text>
         </Stack>
         <CloseButton
@@ -318,14 +342,24 @@ export default function CategoryDetail({
               Select at least one bill to see the chart.
             </Box>
           ) : (
-            <MonthlyStackedBarChart
-              data={chartData.data}
-              series={chartData.series}
-              selectedMonthIndex={selectedMonthIndex}
-              onSelectMonth={onSelectMonth}
-              showLegend={false}
-              height={280}
-            />
+            <>
+              <MonthlyStackedBarChart
+                data={chartData.data}
+                series={chartData.series}
+                selectedMonthIndex={selectedMonthIndex}
+                onSelectMonth={onSelectMonth}
+                showLegend={Boolean(chartData.projection)}
+                height={280}
+                projection={chartData.projection?.monthly}
+                showProjectionValues={showProjectionValues}
+              />
+              {chartData.projection && (
+                <MonthlyProjectionValues
+                  checked={showProjectionValues}
+                  onCheckedChange={setShowProjectionValues}
+                />
+              )}
+            </>
           )}
 
           {bills.length > 0 && (

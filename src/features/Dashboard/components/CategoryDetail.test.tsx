@@ -17,6 +17,9 @@ type ChartProps = {
   series: Array<{ id: string; label: string }>;
   selectedMonthIndex?: number;
   onSelectMonth?: (monthIndex: number) => void;
+  projection?: number[];
+  showLegend?: boolean;
+  showProjectionValues?: boolean;
 };
 
 const { chartProps } = vi.hoisted(() => ({
@@ -143,6 +146,7 @@ describe("CategoryDetail", () => {
     ]);
     expect(chartProps.current?.data[1]).toEqual({ k0: 1000, k1: 300 });
     expect(chartProps.current?.selectedMonthIndex).toBe(1);
+    expect(chartProps.current?.showLegend).toBe(false);
 
     chartProps.current?.onSelectMonth?.(3);
     expect(onSelectMonth).toHaveBeenCalledWith(3);
@@ -237,5 +241,46 @@ describe("CategoryDetail", () => {
       screen.getByRole("button", { name: "Close category detail" }),
     );
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("projects the category from last year and follows hidden bills", async () => {
+    const user = userEvent.setup();
+    renderDetail({
+      previousYearExpenses: [
+        makeExpense({ amount: 500, date: "2024-01-10T10:00" }),
+        makeExpense({ amount: 500, date: "2024-02-10T10:00" }),
+        makeExpense({ amount: 400, date: "2024-03-10T10:00" }),
+        makeExpense({
+          name: "Condo fee",
+          amount: 200,
+          date: "2024-02-10T10:00",
+        }),
+      ],
+    });
+
+    // Jan+Feb this year: 2300; last year: 1200; factor 2300/1200.
+    expect(screen.getByText(/Previous year projection/)).toBeInTheDocument();
+    expect(chartProps.current?.showProjectionValues).toBe(false);
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Show previous year projection values",
+      }),
+    );
+    expect(chartProps.current?.showProjectionValues).toBe(true);
+    expect(chartProps.current?.showLegend).toBe(true);
+    expect(chartProps.current?.projection?.[2]).toBeCloseTo(
+      400 * (2300 / 1200),
+    );
+
+    await user.click(screen.getByRole("button", { name: /Condo fee/ }));
+    await waitFor(() =>
+      expect(chartProps.current?.series.map((s) => s.label)).toEqual([
+        "Condo fee",
+      ]),
+    );
+    // Visible completed months: Condo fee Feb 300; last year Feb 200.
+    // March last year was Rent, so the isolated Condo projection is 0.
+    expect(chartProps.current?.projection?.[1]).toBeCloseTo(200 * (300 / 200));
+    expect(chartProps.current?.projection?.[2]).toBe(0);
   });
 });

@@ -13,6 +13,8 @@ import MonthlyStackedBarChart, {
   type StackedSeries,
 } from "./MonthlyStackedBarChart";
 import OptionToggle from "@/shared/components/OptionToggle";
+import { projectYearSpending } from "@/features/Dashboard/utils/yearProjection";
+import MonthlyProjectionValues from "./MonthlyProjectionValues";
 
 type TrendView = "status" | "category";
 
@@ -30,6 +32,8 @@ const STATUS_SERIES: StackedSeries[] = [
 interface MonthlyTrendChartProps {
   /** Expenses of `year` (undefined while loading). */
   expenses?: Expense[];
+  /** Expenses of `year - 1`, used for the year-end projection. */
+  previousYearExpenses?: Expense[];
   year: number;
   selectedMonthIndex: number;
   onSelectMonth: (monthIndex: number) => void;
@@ -38,12 +42,14 @@ interface MonthlyTrendChartProps {
 
 export default function MonthlyTrendChart({
   expenses,
+  previousYearExpenses,
   year,
   selectedMonthIndex,
   onSelectMonth,
   now,
 }: MonthlyTrendChartProps) {
   const [view, setView] = React.useState<TrendView>("status");
+  const [showProjectionValues, setShowProjectionValues] = React.useState(false);
 
   const months = React.useMemo(
     () => (expenses ? groupByMonth(expenses, year, now) : []),
@@ -84,6 +90,13 @@ export default function MonthlyTrendChart({
 
   const yearTotal = months.reduce((sum, month) => sum + month.total, 0);
   const activeMonths = months.filter((month) => month.total > 0).length;
+  const projection = React.useMemo(
+    () =>
+      expenses && previousYearExpenses
+        ? projectYearSpending(expenses, previousYearExpenses, year, now)
+        : null,
+    [expenses, previousYearExpenses, year, now],
+  );
 
   return (
     <Panel h="full" display="flex" flexDirection="column">
@@ -102,6 +115,9 @@ export default function MonthlyTrendChart({
             <Text fontSize="sm" color="fg.muted">
               Year total {formatBRL(yearTotal)} · Monthly average{" "}
               {formatBRL(activeMonths ? yearTotal / activeMonths : 0)}
+              {projection
+                ? ` · Previous year projection ${formatBRL(projection.estimatedYearTotal)}`
+                : ""}
             </Text>
           )}
         </Stack>
@@ -115,7 +131,7 @@ export default function MonthlyTrendChart({
 
       {chartData === undefined ? (
         <Skeleton height="300px" variant="shine" borderRadius="md" />
-      ) : yearTotal === 0 ? (
+      ) : yearTotal === 0 && !projection ? (
         <Box py={16} textAlign="center" color="fg.muted">
           No expenses recorded in {year}.
         </Box>
@@ -127,7 +143,15 @@ export default function MonthlyTrendChart({
             series={chartData.series}
             selectedMonthIndex={selectedMonthIndex}
             onSelectMonth={onSelectMonth}
+            projection={projection?.monthly}
+            showProjectionValues={showProjectionValues}
           />
+          {projection && (
+            <MonthlyProjectionValues
+              checked={showProjectionValues}
+              onCheckedChange={setShowProjectionValues}
+            />
+          )}
           <Text fontSize="xs" color="fg.subtle" textAlign="center" mt={1}>
             Click a bar to open that month.
           </Text>

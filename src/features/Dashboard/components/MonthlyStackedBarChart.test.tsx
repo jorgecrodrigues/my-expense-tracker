@@ -22,8 +22,29 @@ vi.mock("@chakra-ui/charts", () => ({
 }));
 
 vi.mock("recharts", () => ({
-  BarChart: ({ children }: { children: React.ReactNode }) => (
+  ComposedChart: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="bar-chart">{children}</div>
+  ),
+  Line: ({
+    name,
+    children,
+  }: {
+    name: string;
+    children?: React.ReactNode;
+  }) => (
+    <div data-testid="projection-line">
+      {name}
+      {children}
+    </div>
+  ),
+  LabelList: ({
+    formatter,
+  }: {
+    formatter?: (value: number) => string;
+  }) => (
+    <div data-testid="projection-labels">
+      {formatter ? formatter(1200) : "labels"}
+    </div>
   ),
   Bar: ({
     name,
@@ -134,5 +155,38 @@ describe("MonthlyStackedBarChart", () => {
     );
     expect(screen.queryByTestId("average-line")).not.toBeInTheDocument();
     expect(screen.queryByTestId("selected-month")).not.toBeInTheDocument();
+  });
+
+  it("draws the projection line when monthly projections are provided", () => {
+    render(
+      <MonthlyStackedBarChart
+        data={makeData()}
+        series={series}
+        projection={Array.from({ length: 12 }, (_, index) => index * 10)}
+      />,
+    );
+    expect(screen.getByTestId("projection-line")).toHaveTextContent(
+      "projection",
+    );
+    expect(screen.queryByTestId("projection-labels")).not.toBeInTheDocument();
+  });
+
+  it("draws the projected amounts on the chart when requested", () => {
+    render(
+      <MonthlyStackedBarChart
+        data={makeData()}
+        series={series}
+        projection={Array.from({ length: 12 }, (_, index) => index * 10)}
+        showProjectionValues
+      />,
+    );
+    expect(
+      screen.getByTestId("projection-labels").textContent?.replace(/\s/g, " "),
+    ).toMatch(/R\$\s?1,?2/);
+  });
+
+  it("omits the projection line when no projection is provided", () => {
+    render(<MonthlyStackedBarChart data={makeData()} series={series} />);
+    expect(screen.queryByTestId("projection-line")).not.toBeInTheDocument();
   });
 });
