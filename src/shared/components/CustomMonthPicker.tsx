@@ -28,6 +28,8 @@ export default function CustomMonthPicker({
       defaultView="month"
       minView="month"
       placeholder="mm/yyyy"
+      // The default full width would make it wrap in rows it does fit in.
+      width="auto"
       maxWidth={300}
       openOnClick
       {...props}

@@ -22,15 +22,10 @@ export default function PageHeader({
         {description && <Text color="fg.muted">{description}</Text>}
       </Stack>
       {children && (
-        // Keep the period controls on one row; wrap the whole group under the
-        // title instead of dropping the last button onto its own line.
-        <HStack
-          gap={3}
-          wrap={{ base: "wrap", md: "nowrap" }}
-          justify="flex-end"
-          align="center"
-          flexShrink={0}
-        >
+        // The whole group moves under the title before its controls wrap, which
+        // they only do when a full row is still too narrow. It has to be able
+        // to shrink for that, or it overflows the page on phones.
+        <HStack gap={3} wrap="wrap">
           {children}
         </HStack>
       )}
