@@ -175,6 +175,27 @@ describe("MonthlyTrendChart", () => {
     expect(chartProps.current?.showProjectionValues).toBe(true);
   });
 
+  it("shows the previous-year projection for a future year", () => {
+    renderChart({
+      year: 2026,
+      expenses: [makeExpense({ date: "2026-01-10T10:00", amount: 100 })],
+      previousYearExpenses: [
+        makeExpense({ amount: 80, date: "2025-01-10T10:00" }),
+        makeExpense({ amount: 20, date: "2025-02-10T10:00" }),
+      ],
+    });
+
+    expect(screen.getByText(/Year total/).textContent).toMatch(
+      /Previous year projection/,
+    );
+    expect(chartProps.current?.projection?.slice(0, 2)).toEqual([80, 20]);
+    expect(
+      screen.getByRole("checkbox", {
+        name: "Show previous year projection values",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("hides the projection for a past year", () => {
     renderChart({
       year: 2024,

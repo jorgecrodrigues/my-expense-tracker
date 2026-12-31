@@ -27,13 +27,13 @@ export function completedMonthCount(year: number, now: Date): number {
 }
 
 /**
- * Projects spending for the current calendar year from last year's monthly
- * pattern, scaled by how this year's completed months compare with the same
- * months of the previous year.
+ * Projects spending for the current or a future calendar year from last year's
+ * monthly pattern, scaled by how this year's completed months compare with the
+ * same months of the previous year.
  *
- * Returns null when the selected year is not the current year, when the
- * previous year has no spending, or when completed months cannot be scaled
- * because last year's matching months add up to zero.
+ * Returns null for a past year, when the previous year has no spending, or
+ * when completed months cannot be scaled because last year's matching months
+ * add up to zero.
  */
 export function projectYearSpending(
   currentExpenses: Expense[],
@@ -41,7 +41,7 @@ export function projectYearSpending(
   year: number,
   now: Date,
 ): YearProjection | null {
-  if (year !== now.getFullYear()) return null;
+  if (year < now.getFullYear()) return null;
 
   const previousMonthly = groupByMonth(previousExpenses, year - 1, now).map(
     (month) => month.total,
