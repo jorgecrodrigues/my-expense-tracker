@@ -8,12 +8,13 @@ import {
   HStack,
   Input,
   Separator,
-  Skeleton,
   SkeletonCircle,
   Table,
   Text,
 } from "@chakra-ui/react";
 import useIntersectionObserver from "@/shared/hooks/useIntersectionObserver";
+import TableRowsSkeleton from "@/shared/components/skeletons/TableRowsSkeleton";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import { IconArrowDown } from "@tabler/icons-react";
@@ -29,6 +30,20 @@ type SortField =
   | "accountType"
   | "accountAmount"
   | "_creationTime";
+
+const SKELETON_CELLS = [
+  <TextSkeleton width="8rem" />,
+  <TextSkeleton width="5rem" />,
+  <TextSkeleton width="6rem" />,
+  <TextSkeleton width="3rem" />,
+  <TextSkeleton width="1.5rem" />,
+  <TextSkeleton width="5rem" />,
+  <TextSkeleton width="8rem" />,
+  <HStack gap={7}>
+    <SkeletonCircle size={6} />
+    <SkeletonCircle size={6} />
+  </HStack>,
+];
 
 export default function BankAccountsList() {
   const [search, setSearch] = React.useState<string>("");
@@ -240,34 +255,24 @@ export default function BankAccountsList() {
             >
               <Text color="brand.fg" fontSize="md" fontWeight="bold">
                 Total Balance:
-                <Text as="span" ml={2} color="brand.fg">
-                  {(totalBalance ?? 0).toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-                </Text>
+                {status !== "LoadingFirstPage" && (
+                  <Text as="span" ml={2} color="brand.fg">
+                    {(totalBalance ?? 0).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </Text>
+                )}
               </Text>
             </Table.Cell>
           </Table.Row>
 
           {status === "LoadingFirstPage" ? (
-            <>
-              {Array.from({ length: 10 }).map((_, index) => (
-                <Table.Row key={index}>
-                  {Array.from({ length: 7 }).map((_, cellIndex) => (
-                    <Table.Cell key={cellIndex}>
-                      <Skeleton variant="shine" height="20px" />
-                    </Table.Cell>
-                  ))}
-                  <Table.Cell>
-                    <HStack gap={7}>
-                      <SkeletonCircle size={6} />
-                      <SkeletonCircle size={6} />
-                    </HStack>
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </>
+            <TableRowsSkeleton
+              label="Loading accounts"
+              rows={6}
+              cells={SKELETON_CELLS}
+            />
           ) : null}
 
           {status === "CanLoadMore" ? (
@@ -281,19 +286,11 @@ export default function BankAccountsList() {
           ) : null}
 
           {status === "LoadingMore" ? (
-            <Table.Row>
-              {Array.from({ length: 7 }).map((_, cellIndex) => (
-                <Table.Cell key={cellIndex}>
-                  <Skeleton variant="shine" height="20px" />
-                </Table.Cell>
-              ))}
-              <Table.Cell>
-                <HStack gap={7}>
-                  <SkeletonCircle size={6} />
-                  <SkeletonCircle size={6} />
-                </HStack>
-              </Table.Cell>
-            </Table.Row>
+            <TableRowsSkeleton
+              label="Loading more accounts"
+              rows={1}
+              cells={SKELETON_CELLS}
+            />
           ) : null}
 
           {status === "Exhausted" ? (
@@ -306,7 +303,7 @@ export default function BankAccountsList() {
             </Table.Row>
           ) : null}
 
-          {results && results.length === 0 ? (
+          {status !== "LoadingFirstPage" && results?.length === 0 ? (
             <Table.Row>
               <Table.Cell colSpan={8}>
                 No accounts found. Please add a new account.

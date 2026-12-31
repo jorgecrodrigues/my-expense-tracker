@@ -150,10 +150,25 @@ function bodyRowNames() {
 }
 
 describe("BillsTable", () => {
-  it("shows skeletons while loading", () => {
+  it("shows skeleton rows under the real header while loading", () => {
     renderTable({ expenses: undefined });
-    expect(screen.getByText("Bills")).toBeInTheDocument();
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+    expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+    expect(
+      screen.getByRole("columnheader", { name: "Category" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Loading bills")).toBeInTheDocument();
+    expect(
+      screen.queryByText("No bills for this month."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("leaves the counts out of the status filters until the bills load", () => {
+    renderTable({ expenses: undefined });
+
+    for (const name of ["All", "Open", "Overdue", "Paid"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
   });
 
   it("shows an empty message when the month has no bills", () => {
@@ -442,6 +457,18 @@ describe("BillsTable", () => {
           paid: true,
         }),
       );
+    });
+
+    it("shows card skeletons while loading", () => {
+      renderTable({ expenses: undefined });
+
+      expect(
+        screen.getByRole("status", { name: "Loading bills" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("No bills for this month."),
+      ).not.toBeInTheDocument();
     });
 
     it("shows the empty message without cards", () => {

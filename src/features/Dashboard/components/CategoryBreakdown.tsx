@@ -6,13 +6,15 @@ import {
   ColorSwatch,
   HStack,
   Progress,
-  Skeleton,
-  SkeletonCircle,
   Stack,
   Text,
+  type StackProps,
 } from "@chakra-ui/react";
 import { Label, Pie, PieChart, Tooltip } from "recharts";
 import Panel, { PanelTitle } from "@/shared/components/Panel";
+import { DonutSkeleton } from "@/shared/components/skeletons/ChartSkeletons";
+import { MeterListSkeleton } from "@/shared/components/skeletons/ListSkeletons";
+import LoadingRegion from "@/shared/components/skeletons/LoadingRegion";
 import { formatBRL } from "@/shared/utils/currency";
 import { generateColorByString } from "@/shared/utils/color";
 import {
@@ -23,6 +25,13 @@ import {
 const MAX_SLICES = 7;
 const OTHER_SLICE = "Other";
 const OTHER_COLOR = "#a1a1aa";
+
+/** Chart beside the list, or above it where the panel is narrow. */
+const LAYOUT_PROPS = {
+  direction: { base: "column", md: "row", lg: "column", "2xl": "row" },
+  gap: 4,
+  align: "center",
+} satisfies StackProps;
 
 interface CategoryBreakdownProps {
   /** Expenses of the selected month (undefined while loading). */
@@ -43,14 +52,12 @@ type Slice = {
 
 function CategoryBreakdownSkeleton() {
   return (
-    <Stack direction={{ base: "column", md: "row" }} gap={6} align="center">
-      <SkeletonCircle size="200px" variant="shine" flexShrink={0} />
-      <Stack flex={1} w="full" gap={3}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} height="36px" variant="shine" borderRadius="md" />
-        ))}
-      </Stack>
-    </Stack>
+    <LoadingRegion label="Loading categories" {...LAYOUT_PROPS}>
+      <DonutSkeleton />
+      <Box flex={1} w="full" minW={0} pr={1}>
+        <MeterListSkeleton swatch padded />
+      </Box>
+    </LoadingRegion>
   );
 }
 
@@ -130,11 +137,7 @@ export default function CategoryBreakdown({
           No expenses found for this month.
         </Box>
       ) : (
-        <Stack
-          direction={{ base: "column", md: "row", lg: "column", "2xl": "row" }}
-          gap={4}
-          align="center"
-        >
+        <Stack {...LAYOUT_PROPS}>
           <Chart.Root boxSize="220px" flexShrink={0} chart={chart} mx="auto">
             <PieChart responsive>
               <Tooltip

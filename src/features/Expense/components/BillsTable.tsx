@@ -12,7 +12,6 @@ import {
   Input,
   InputGroup,
   NativeSelect,
-  Skeleton,
   Stack,
   Table,
   Tag,
@@ -40,6 +39,7 @@ import {
 } from "@/features/Dashboard/utils/dashboardMetrics";
 import OptionToggle from "@/shared/components/OptionToggle";
 import useIsMobile from "@/shared/hooks/useIsMobile";
+import { BillCardsSkeleton, BillRowsSkeleton } from "./BillsTableSkeleton";
 
 type StatusFilter = "all" | "open" | "overdue" | "paid";
 type SortKey = "date" | "amount" | "name";
@@ -368,6 +368,8 @@ interface BillsTableProps {
   onCategoryChange?: (category: string | undefined) => void;
   /** Row actions; defaults to the edit dialog. */
   renderActions?: (expense: Expense) => React.ReactNode;
+  /** Buttons rendered by `renderActions`, reserved while loading. */
+  actionCount?: number;
   now: Date;
 }
 
@@ -381,8 +383,10 @@ export default function BillsTable({
   category,
   onCategoryChange,
   renderActions = renderEditAction,
+  actionCount = 1,
   now,
 }: BillsTableProps) {
+  const isLoading = expenses === undefined;
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
   const [sort, setSort] = React.useState<SortState>({
@@ -521,6 +525,10 @@ export default function BillsTable({
     }
   };
 
+  // The counts are unknown, not zero, until the bills load.
+  const statusLabel = (label: string, filter: StatusFilter) =>
+    isLoading ? label : `${label} (${statusCounts[filter]})`;
+
   const toggleOnePaid = (expense: Expense, status: ExpenseStatus) =>
     updatePaid([expense], status !== "paid", { clearSelection: false });
 
@@ -580,10 +588,10 @@ export default function BillsTable({
             value={statusFilter}
             onChange={setStatusFilter}
             options={[
-              { value: "all", label: `All (${statusCounts.all})` },
-              { value: "open", label: `Open (${statusCounts.open})` },
-              { value: "overdue", label: `Overdue (${statusCounts.overdue})` },
-              { value: "paid", label: `Paid (${statusCounts.paid})` },
+              { value: "all", label: statusLabel("All", "all") },
+              { value: "open", label: statusLabel("Open", "open") },
+              { value: "overdue", label: statusLabel("Overdue", "overdue") },
+              { value: "paid", label: statusLabel("Paid", "paid") },
             ]}
           />
           <InputGroup
@@ -644,13 +652,7 @@ export default function BillsTable({
         </HStack>
       )}
 
-      {expenses === undefined ? (
-        <Stack gap={2}>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} height="40px" variant="shine" borderRadius="md" />
-          ))}
-        </Stack>
-      ) : isMobile ? (
+      {isMobile ? (
         <Stack gap={3}>
           <HStack justify="space-between" gap={3}>
             <Checkbox.Root
@@ -689,7 +691,9 @@ export default function BillsTable({
             </NativeSelect.Root>
           </HStack>
 
-          {rows.length === 0 ? (
+          {isLoading ? (
+            <BillCardsSkeleton actionCount={actionCount} />
+          ) : rows.length === 0 ? (
             <Text textAlign="center" py={10} color="fg.muted">
               {emptyMessage}
             </Text>
@@ -731,8 +735,10 @@ export default function BillsTable({
           )}
         </Stack>
       ) : (
-        <Table.ScrollArea>
-          <Table.Root size="sm" interactive>
+        // Positioned so it also clips the hidden "Actions" label, which would
+        // otherwise widen the page where the table scrolls.
+        <Table.ScrollArea position="relative">
+          <Table.Root size="sm" interactive={!isLoading} aria-busy={isLoading}>
             <Table.Header>
               <Table.Row>
                 <Table.ColumnHeader w="1%">
@@ -773,6 +779,8 @@ export default function BillsTable({
               </Table.Row>
             </Table.Header>
             <Table.Body>
+              {isLoading && <BillRowsSkeleton actionCount={actionCount} />}
+
               {rows.map(({ expense, status }) => {
                 const selected = selectedIds.has(expense._id);
                 return (
@@ -852,7 +860,7 @@ export default function BillsTable({
                 );
               })}
 
-              {rows.length === 0 && (
+              {!isLoading && rows.length === 0 && (
                 <Table.Row>
                   <Table.Cell
                     colSpan={7}

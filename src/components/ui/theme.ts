@@ -76,6 +76,11 @@ const config = defineConfig({
       button: {
         variants: { variant: { solid: { colorPalette: "brand" } } },
       },
+      skeleton: {
+        // The default sweep takes 5s, too slow to notice on short loads.
+        base: { "--duration": "2.5s" },
+        defaultVariants: { variant: "shine" },
+      },
     },
     slotRecipes: {
       checkbox: {

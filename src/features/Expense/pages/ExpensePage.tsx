@@ -92,6 +92,8 @@ export default function ExpensePage() {
           onPreviousMonth={() => goToMonth(year, monthIndex - 1)}
           onNextMonth={() => goToMonth(year, monthIndex + 1)}
           onValueChange={handleDateChange}
+          // On phones it takes a row, leaving the two buttons side by side.
+          order={{ base: -1, md: 0 }}
         />
         <CreateOrEditExpenseDialog />
       </PageHeader>
@@ -108,6 +110,7 @@ export default function ExpensePage() {
         category={category}
         onCategoryChange={setCategory}
         renderActions={renderExpenseActions}
+        actionCount={4}
         now={now}
       />
     </Stack>

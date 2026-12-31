@@ -7,6 +7,7 @@ import {
   Icon,
   Popover,
   Portal,
+  SkeletonCircle,
   Text,
   VStack,
 } from "@chakra-ui/react";
@@ -15,6 +16,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { popoverContentMotion } from "@/shared/animation/chakraMotion";
 import { ColorModeButton } from "@/components/ui/color-mode";
 import { BrandIcon } from "./icons/BrandIcon";
+import TextSkeleton from "./skeletons/TextSkeleton";
 import { IconChevronDown, IconLogout } from "@tabler/icons-react";
 import useCachedQuery from "@/shared/offline/useCachedQuery";
 import { useOptionalOfflineState } from "@/shared/offline/OfflineProvider";
@@ -44,8 +46,9 @@ export default function Header() {
     }
   };
 
-  const displayName = user?.name || "Guest";
-  const email = user?.email || "Not provided";
+  const isLoading = user === undefined;
+  const displayName = isLoading ? "Loading..." : user?.name || "Guest";
+  const email = isLoading ? "" : user?.email || "Not provided";
 
   return (
     <HStack
@@ -88,7 +91,9 @@ export default function Header() {
         <Popover.Root positioning={{ placement: "bottom-end", gutter: 8 }}>
           <Popover.Trigger asChild>
             <Button
-              aria-label={`Account menu, ${displayName}`}
+              aria-label={
+                isLoading ? "Account menu" : `Account menu, ${displayName}`
+              }
               variant="outline"
               borderRadius="full"
               px={{ base: 2, sm: 3 }}
@@ -107,30 +112,43 @@ export default function Header() {
               }}
             >
               <HStack gap={2}>
-                <Avatar.Root
-                  size="sm"
-                  flexShrink={0}
-                  colorPalette="brand"
-                  ring="2px"
-                  ringColor="border.subtle"
-                  ringOffset="2px"
-                  ringOffsetColor="bg.panel"
-                >
-                  <Avatar.Fallback name={displayName} />
-                  <Avatar.Image
-                    src={user?.image || undefined}
-                    alt={`${displayName} avatar`}
-                  />
-                </Avatar.Root>
-                <Text
-                  fontSize="sm"
-                  fontWeight="medium"
-                  maxW={{ base: "100px", sm: "140px", md: "180px" }}
-                  truncate
-                  display={{ base: "none", sm: "block" }}
-                >
-                  {displayName}
-                </Text>
+                {isLoading ? (
+                  <>
+                    <SkeletonCircle size={9} />
+                    <TextSkeleton
+                      fontSize="sm"
+                      width="6rem"
+                      display={{ base: "none", sm: "flex" }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Avatar.Root
+                      size="sm"
+                      flexShrink={0}
+                      colorPalette="brand"
+                      ring="2px"
+                      ringColor="border.subtle"
+                      ringOffset="2px"
+                      ringOffsetColor="bg.panel"
+                    >
+                      <Avatar.Fallback name={displayName} />
+                      <Avatar.Image
+                        src={user?.image || undefined}
+                        alt={`${displayName} avatar`}
+                      />
+                    </Avatar.Root>
+                    <Text
+                      fontSize="sm"
+                      fontWeight="medium"
+                      maxW={{ base: "100px", sm: "140px", md: "180px" }}
+                      truncate
+                      display={{ base: "none", sm: "block" }}
+                    >
+                      {displayName}
+                    </Text>
+                  </>
+                )}
                 <Icon
                   as={IconChevronDown}
                   boxSize={4}

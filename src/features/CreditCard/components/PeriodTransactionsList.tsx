@@ -9,7 +9,9 @@ import {
   type CategoryOption,
 } from "../utils/creditCard";
 import useIsMobile from "@/shared/hooks/useIsMobile";
-import TransactionCard from "./TransactionCard";
+import TableRowsSkeleton from "@/shared/components/skeletons/TableRowsSkeleton";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
+import TransactionCard, { TransactionCardsSkeleton } from "./TransactionCard";
 import TransactionCategorySelect from "./TransactionCategorySelect";
 
 export type PeriodTransaction = FunctionReturnType<
@@ -53,10 +55,7 @@ export default function PeriodTransactionsList({
             ))}
           </Stack>
         )}
-        {transactions === undefined &&
-          Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} variant="shine" height="56px" />
-          ))}
+        {transactions === undefined && <TransactionCardsSkeleton />}
         {transactions?.length === 0 && (
           <Text textAlign="center" color="fg.muted" py={6}>
             No transactions in this period.
@@ -121,16 +120,19 @@ export default function PeriodTransactionsList({
             </Table.Row>
           ))}
 
-          {transactions === undefined &&
-            Array.from({ length: 3 }).map((_, index) => (
-              <Table.Row key={`skeleton-${index}`}>
-                {Array.from({ length: COLUMNS }).map((_, cellIndex) => (
-                  <Table.Cell key={cellIndex}>
-                    <Skeleton variant="shine" height="20px" />
-                  </Table.Cell>
-                ))}
-              </Table.Row>
-            ))}
+          {transactions === undefined && (
+            <TableRowsSkeleton
+              label="Loading transactions"
+              rows={6}
+              cells={[
+                <TextSkeleton fontSize="xs" width="4.5rem" />,
+                <TextSkeleton fontSize="xs" width="10rem" />,
+                <TextSkeleton fontSize="xs" width="3rem" />,
+                <Skeleton h={8} w="9rem" />,
+                <TextSkeleton fontSize="xs" width="4.5rem" ms="auto" />,
+              ]}
+            />
+          )}
 
           {transactions?.length === 0 && (
             <Table.Row>

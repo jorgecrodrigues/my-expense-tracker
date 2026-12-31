@@ -7,6 +7,7 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 import StatCard from "@/shared/components/StatCard";
+import StatCardsSkeleton from "@/shared/components/skeletons/StatCardsSkeleton";
 import { percentChange } from "@/features/Dashboard/utils/dashboardMetrics";
 import type { YearReport } from "../../../../convex/lib/creditCardReport";
 import {
@@ -46,6 +47,27 @@ function MonthOverMonth({
   );
 }
 
+const CARDS = {
+  total: { label: "Total spent", icon: IconWallet, tone: "brand" },
+  share: { label: "Share of the year", icon: IconChartPie, tone: "purple" },
+  average: { label: "Monthly average", icon: IconChartLine, tone: "blue" },
+  international: { label: "International", icon: IconWorld, tone: "blue" },
+  charges: { label: "Fees and interest", icon: IconPercentage, tone: "red" },
+} as const;
+
+export function YearSummaryCardsSkeleton({ hasMonth }: { hasMonth: boolean }) {
+  return (
+    <StatCardsSkeleton
+      cards={[
+        { ...CARDS.total, details: hasMonth ? 2 : 1 },
+        { ...(hasMonth ? CARDS.share : CARDS.average), wraps: true },
+        CARDS.international,
+        { ...CARDS.charges, wraps: true },
+      ]}
+    />
+  );
+}
+
 interface YearSummaryCardsProps {
   report: YearReport;
   /** When set, the cards describe this month instead of the whole year. */
@@ -67,7 +89,7 @@ export default function YearSummaryCards({
 
   return (
     <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-      <StatCard label="Total spent" icon={IconWallet} tone="brand">
+      <StatCard {...CARDS.total}>
         <Stat.ValueText>{formatCents(period.totalSpentCents)}</Stat.ValueText>
         <Stat.HelpText>
           {period.statementCount}{" "}
@@ -86,7 +108,7 @@ export default function YearSummaryCards({
       </StatCard>
 
       {month ? (
-        <StatCard label="Share of the year" icon={IconChartPie} tone="purple">
+        <StatCard {...CARDS.share}>
           <Stat.ValueText>{yearShare}%</Stat.ValueText>
           <Stat.HelpText>
             of {formatCents(report.totalSpentCents)} in {report.year}
@@ -98,7 +120,7 @@ export default function YearSummaryCards({
           </Progress.Root>
         </StatCard>
       ) : (
-        <StatCard label="Monthly average" icon={IconChartLine} tone="blue">
+        <StatCard {...CARDS.average}>
           <Stat.ValueText>{formatCents(stats?.averageCents ?? 0)}</Stat.ValueText>
           <Stat.HelpText>
             {stats
@@ -108,12 +130,12 @@ export default function YearSummaryCards({
         </StatCard>
       )}
 
-      <StatCard label="International" icon={IconWorld} tone="blue">
+      <StatCard {...CARDS.international}>
         <Stat.ValueText>{formatCents(period.internationalCents)}</Stat.ValueText>
         <Stat.HelpText>{formatCents(period.iofCents)} in IOF</Stat.HelpText>
       </StatCard>
 
-      <StatCard label="Fees and interest" icon={IconPercentage} tone="red">
+      <StatCard {...CARDS.charges}>
         <Stat.ValueText color={charges > 0 ? "fg.error" : undefined}>
           {formatCents(charges)}
         </Stat.ValueText>

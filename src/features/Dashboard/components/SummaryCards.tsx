@@ -3,7 +3,6 @@ import {
   HStack,
   Progress,
   SimpleGrid,
-  Skeleton,
   Stat,
   Text,
 } from "@chakra-ui/react";
@@ -14,6 +13,8 @@ import {
   IconReceipt,
 } from "@tabler/icons-react";
 import StatCard from "@/shared/components/StatCard";
+import LoadingRegion from "@/shared/components/skeletons/LoadingRegion";
+import StatCardsSkeleton from "@/shared/components/skeletons/StatCardsSkeleton";
 import { formatBRL } from "@/shared/utils/currency";
 import {
   percentChange,
@@ -66,14 +67,16 @@ const CARDS = {
 export default function SummaryCards({ current, previous }: SummaryCardsProps) {
   if (!current || !previous) {
     return (
-      <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-        {Object.values(CARDS).map((card) => (
-          <StatCard key={card.label} {...card}>
-            <Skeleton height="32px" width="70%" variant="shine" />
-            <Skeleton height="14px" width="50%" variant="shine" />
-          </StatCard>
-        ))}
-      </SimpleGrid>
+      <LoadingRegion label="Loading summary">
+        <StatCardsSkeleton
+          cards={[
+            { ...CARDS.total, details: 2 },
+            { ...CARDS.paid, details: 2 },
+            CARDS.open,
+            CARDS.overdue,
+          ]}
+        />
+      </LoadingRegion>
     );
   }
 
