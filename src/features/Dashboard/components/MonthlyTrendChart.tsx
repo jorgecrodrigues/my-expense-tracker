@@ -24,7 +24,7 @@ const VIEW_OPTIONS = [
 ] satisfies { value: TrendView; label: string }[];
 
 const STATUS_SERIES: StackedSeries[] = [
-  { id: "paid", label: "Paid", color: "brand.solid" },
+  { id: "paid", label: "Paid", color: "green.solid" },
   { id: "pending", label: "Pending", color: "blue.solid" },
   { id: "overdue", label: "Overdue", color: "red.solid" },
 ];
