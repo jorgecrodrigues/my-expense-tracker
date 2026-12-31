@@ -117,6 +117,23 @@ describe("CategoryDetail", () => {
     expect(screen.getByText("43% paid")).toBeInTheDocument();
   });
 
+  it("updates the totals when bills are selected or removed", async () => {
+    const user = userEvent.setup();
+    renderDetail();
+    const total = () => screen.getByText(/^Total/);
+
+    await user.click(screen.getByRole("button", { name: /Rent/ }));
+    await waitFor(() => expect(total()).toHaveTextContent("Total R$ 2.000,00"));
+    expect(screen.getByText(/^Left to pay/)).toHaveTextContent("R$ 1.000,00");
+    expect(screen.getByText(/^50% paid$/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await waitFor(() => expect(total()).toHaveTextContent("Total R$ 0,00"));
+
+    await user.click(screen.getByRole("button", { name: "Select all" }));
+    await waitFor(() => expect(total()).toHaveTextContent("Total R$ 2.300,00"));
+  });
+
   it("charts one series per bill name and forwards month selection", () => {
     const { onSelectMonth } = renderDetail();
 
