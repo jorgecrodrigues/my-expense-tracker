@@ -8,7 +8,6 @@ import {
   Heading,
   HStack,
   SimpleGrid,
-  Skeleton,
   Spinner,
   Stack,
   Text,
@@ -21,6 +20,7 @@ import AiSummary from "../components/AiSummary";
 import InstallmentsTable from "../components/InstallmentsTable";
 import ReportSummaryCards from "../components/ReportSummaryCards";
 import StatementCategoryChart from "../components/StatementCategoryChart";
+import StatementReportSkeleton from "../components/StatementReportSkeleton";
 import StatementStatusBadge from "../components/StatementStatusBadge";
 import TopMerchantsList from "../components/TopMerchantsList";
 import TransactionsTable from "../components/TransactionsTable";
@@ -51,10 +51,9 @@ export default function StatementReportPage() {
 
   if (data === undefined) {
     return (
-      <Stack gap={4} aria-label="Loading report">
-        <Skeleton height="40px" width="50%" variant="shine" />
-        <Skeleton height="120px" variant="shine" />
-        <Skeleton height="300px" variant="shine" />
+      <Stack gap={6}>
+        <Box>{backButton}</Box>
+        <StatementReportSkeleton />
       </Stack>
     );
   }

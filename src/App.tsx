@@ -6,6 +6,7 @@ import MobileNav from "@/shared/components/MobileNav";
 import { Route, Switch } from "wouter";
 import { Box, Center } from "@chakra-ui/react";
 import Logo from "@/shared/components/Logo";
+import RouteSkeleton from "@/shared/components/skeletons/RouteSkeleton";
 import OfflineSessionGate from "@/shared/offline/OfflineSessionGate";
 import ConnectionBanner from "@/shared/offline/ConnectionBanner";
 
@@ -27,7 +28,8 @@ const InsightsPage = lazy(
 const AboutPage = lazy(() => import("@/features/About/pages/AboutPage"));
 const SignIn = lazy(() => import("@/features/Auth/pages/SignIn"));
 
-function RouteFallback() {
+/** Full-screen loading, for when the app layout is not on screen yet. */
+function SplashScreen() {
   return (
     <Center height="100vh">
       <Logo loading={true} />
@@ -62,7 +64,7 @@ function AuthenticatedApp() {
           bg="bg.canvas"
         >
           <Box maxW="8xl" mx="auto">
-            <Suspense fallback={<RouteFallback />}>
+            <Suspense fallback={<RouteSkeleton />}>
               <Switch>
                 <Route path="/" component={HomePage} />
                 <Route path="/dashboard" component={DashboardPage} />
@@ -98,14 +100,10 @@ function AuthenticatedApp() {
 export default function App() {
   return (
     <OfflineSessionGate
-      loading={
-        <Center height="100vh">
-          <Logo loading={true} />
-        </Center>
-      }
+      loading={<SplashScreen />}
       authenticated={<AuthenticatedApp />}
       unauthenticated={
-        <Suspense fallback={<RouteFallback />}>
+        <Suspense fallback={<SplashScreen />}>
           <SignIn />
         </Suspense>
       }

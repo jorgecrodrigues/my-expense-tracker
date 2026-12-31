@@ -1,6 +1,9 @@
 import React from "react";
-import { Box, HStack, Skeleton, Stack, Text } from "@chakra-ui/react";
+import { Box, HStack, Stack, Text } from "@chakra-ui/react";
 import Panel, { PanelTitle } from "@/shared/components/Panel";
+import { BarChartSkeleton } from "@/shared/components/skeletons/ChartSkeletons";
+import LoadingRegion from "@/shared/components/skeletons/LoadingRegion";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
 import { formatBRL } from "@/shared/utils/currency";
 import { generateColorByString } from "@/shared/utils/color";
 import {
@@ -107,10 +110,10 @@ export default function MonthlyTrendChart({
         gap={3}
         mb={4}
       >
-        <Stack gap={0.5}>
+        <Stack gap={0.5} minW={0}>
           <PanelTitle>Monthly overview · {year}</PanelTitle>
           {expenses === undefined ? (
-            <Skeleton height="16px" width="14rem" variant="shine" />
+            <TextSkeleton fontSize="sm" width="34rem" wraps />
           ) : (
             <Text fontSize="sm" color="fg.muted">
               Year total {formatBRL(yearTotal)} · Monthly average{" "}
@@ -130,7 +133,10 @@ export default function MonthlyTrendChart({
       </HStack>
 
       {chartData === undefined ? (
-        <Skeleton height="300px" variant="shine" borderRadius="md" />
+        <LoadingRegion label="Loading monthly overview" flex="1" gap={1}>
+          <BarChartSkeleton fill legendItems={STATUS_SERIES.length} />
+          <TextSkeleton fontSize="xs" width="12rem" mx="auto" />
+        </LoadingRegion>
       ) : yearTotal === 0 && !projection ? (
         <Box py={16} textAlign="center" color="fg.muted">
           No expenses recorded in {year}.

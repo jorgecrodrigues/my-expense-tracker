@@ -4,7 +4,7 @@ import type { IconProps } from "@tabler/icons-react";
 import Panel from "./Panel";
 
 interface StatCardProps {
-  label: string;
+  label: ReactNode;
   icon?: ComponentType<IconProps>;
   /** Color palette of the icon. */
   tone?: "brand" | "gray" | "green" | "orange" | "red" | "blue" | "purple";

@@ -6,15 +6,40 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 import StatCard from "@/shared/components/StatCard";
+import StatCardsSkeleton from "@/shared/components/skeletons/StatCardsSkeleton";
 import type { StatementReport } from "../../../../convex/lib/creditCardReport";
 import { formatCents } from "../utils/creditCard";
+
+const CARDS = {
+  total: { label: "Total spent", icon: IconWallet, tone: "brand" },
+  international: { label: "International", icon: IconWorld, tone: "blue" },
+  charges: { label: "Fees and interest", icon: IconPercentage, tone: "red" },
+  installments: {
+    label: "Future installments",
+    icon: IconCalendarDue,
+    tone: "orange",
+  },
+} as const;
+
+export function ReportSummaryCardsSkeleton() {
+  return (
+    <StatCardsSkeleton
+      cards={[
+        CARDS.total,
+        CARDS.international,
+        { ...CARDS.charges, wraps: true },
+        { ...CARDS.installments, wraps: true },
+      ]}
+    />
+  );
+}
 
 export default function ReportSummaryCards({ report }: { report: StatementReport }) {
   const charges = report.feesCents + report.iofCents + report.interestCents;
 
   return (
     <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-      <StatCard label="Total spent" icon={IconWallet} tone="brand">
+      <StatCard {...CARDS.total}>
         <Stat.ValueText>{formatCents(report.totalSpentCents)}</Stat.ValueText>
         <Stat.HelpText>
           {report.transactionCount} {report.transactionCount === 1 ? "line" : "lines"}
@@ -23,12 +48,12 @@ export default function ReportSummaryCards({ report }: { report: StatementReport
         </Stat.HelpText>
       </StatCard>
 
-      <StatCard label="International" icon={IconWorld} tone="blue">
+      <StatCard {...CARDS.international}>
         <Stat.ValueText>{formatCents(report.internationalCents)}</Stat.ValueText>
         <Stat.HelpText>{formatCents(report.iofCents)} in IOF</Stat.HelpText>
       </StatCard>
 
-      <StatCard label="Fees and interest" icon={IconPercentage} tone="red">
+      <StatCard {...CARDS.charges}>
         <Stat.ValueText color={charges > 0 ? "fg.error" : undefined}>
           {formatCents(charges)}
         </Stat.ValueText>
@@ -38,7 +63,7 @@ export default function ReportSummaryCards({ report }: { report: StatementReport
         </Stat.HelpText>
       </StatCard>
 
-      <StatCard label="Future installments" icon={IconCalendarDue} tone="orange">
+      <StatCard {...CARDS.installments}>
         <Stat.ValueText color="fg.warning">
           {formatCents(report.futureInstallmentsCents)}
         </Stat.ValueText>

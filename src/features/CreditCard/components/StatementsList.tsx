@@ -25,6 +25,9 @@ import {
 } from "@tabler/icons-react";
 import { useLocation } from "wouter";
 import Panel, { PanelTitle } from "@/shared/components/Panel";
+import LoadingRegion from "@/shared/components/skeletons/LoadingRegion";
+import TableRowsSkeleton from "@/shared/components/skeletons/TableRowsSkeleton";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
 import useIsMobile from "@/shared/hooks/useIsMobile";
 import { toaster } from "@/components/ui/toaster";
 import { api } from "../../../../convex/_generated/api";
@@ -153,6 +156,47 @@ function StatementActions({
       )}
       <RemoveStatementDialog statement={statement} />
     </HStack>
+  );
+}
+
+const LOADING_LABEL = "Loading statements";
+const LOADING_ROWS = 3;
+
+const actionsSkeleton = (
+  <HStack gap={1}>
+    <Skeleton boxSize={5} m={2} />
+    <Skeleton boxSize={5} m={2} />
+  </HStack>
+);
+
+function StatementCardsSkeleton() {
+  return (
+    <LoadingRegion label={LOADING_LABEL} gap={0}>
+      {Array.from({ length: LOADING_ROWS }, (_, index) => (
+        <Box
+          key={index}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor="border.subtle"
+          _last={{ borderBottomWidth: 0 }}
+        >
+          <HStack justify="space-between" align="flex-start" gap={3}>
+            <Stack gap={0.5} flex="1" minW={0}>
+              <HStack gap={2}>
+                <TextSkeleton fontSize="sm" width="5rem" />
+                <Skeleton h={5} w="4.5rem" />
+              </HStack>
+              <TextSkeleton fontSize="xs" width="9rem" />
+              <TextSkeleton fontSize="xs" width="11rem" />
+            </Stack>
+            <TextSkeleton fontSize="sm" width="5rem" />
+          </HStack>
+          <HStack justify="flex-end" mt={1}>
+            {actionsSkeleton}
+          </HStack>
+        </Box>
+      ))}
+    </LoadingRegion>
   );
 }
 
@@ -357,10 +401,7 @@ export default function StatementsList() {
               ))}
             </Stack>
           )}
-          {isLoading &&
-            Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} variant="shine" height="88px" />
-            ))}
+          {isLoading && <StatementCardsSkeleton />}
           {emptyState}
           {pagination}
         </Stack>
@@ -435,16 +476,23 @@ export default function StatementsList() {
                 </Table.Row>
               ))}
 
-              {isLoading &&
-                Array.from({ length: 3 }).map((_, index) => (
-                  <Table.Row key={`skeleton-${index}`}>
-                    {Array.from({ length: COLUMNS }).map((_, cellIndex) => (
-                      <Table.Cell key={cellIndex}>
-                        <Skeleton variant="shine" height="20px" />
-                      </Table.Cell>
-                    ))}
-                  </Table.Row>
-                ))}
+              {isLoading && (
+                <TableRowsSkeleton
+                  label={LOADING_LABEL}
+                  rows={LOADING_ROWS}
+                  cells={[
+                    <>
+                      <TextSkeleton width="6rem" />
+                      <TextSkeleton fontSize="xs" width="12rem" />
+                    </>,
+                    <TextSkeleton width="4rem" />,
+                    <TextSkeleton width="5rem" />,
+                    <TextSkeleton width="5.5rem" />,
+                    <Skeleton h={5} w="4.5rem" />,
+                    actionsSkeleton,
+                  ]}
+                />
+              )}
 
               {emptyState && (
                 <Table.Row>

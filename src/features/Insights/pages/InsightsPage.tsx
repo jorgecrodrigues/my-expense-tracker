@@ -6,7 +6,6 @@ import {
   GridItem,
   parseDate,
   SimpleGrid,
-  Skeleton,
   Stack,
   Text,
   type DatePickerValueChangeDetails,
@@ -23,6 +22,7 @@ import {
 } from "@/features/Insights/components/InsightsDetails";
 import DataNotes from "@/features/Insights/components/DataNotes";
 import Highlights from "@/features/Insights/components/Highlights";
+import InsightsSkeleton from "@/features/Insights/components/InsightsSkeleton";
 import InsightsSummaryCards from "@/features/Insights/components/InsightsSummaryCards";
 import MonthlySpending from "@/features/Insights/components/MonthlySpending";
 import RecurringList from "@/features/Insights/components/RecurringList";
@@ -109,10 +109,7 @@ export default function InsightsPage() {
       </PageHeader>
 
       {!data || !insights ? (
-        <Stack gap={4} aria-label="Loading insights">
-          <Skeleton height="120px" variant="shine" />
-          <Skeleton height="300px" variant="shine" />
-        </Stack>
+        <InsightsSkeleton year={year} />
       ) : (
         <Stack
           gap={4}

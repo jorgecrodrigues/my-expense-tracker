@@ -6,6 +6,7 @@ import {
   IconWallet,
 } from "@tabler/icons-react";
 import StatCard from "@/shared/components/StatCard";
+import StatCardsSkeleton from "@/shared/components/skeletons/StatCardsSkeleton";
 import {
   formatCents,
   formatReferenceMonth,
@@ -16,6 +17,26 @@ import { ChangeBadge } from "./InsightsPanel";
 
 const share = (part: number, total: number) =>
   total > 0 ? `${Math.round((part / total) * 100)}% of total` : "No spending";
+
+const CARDS = {
+  total: { label: "Total spent", icon: IconWallet, tone: "brand" },
+  average: { label: "Monthly average", icon: IconChartLine, tone: "blue" },
+  bills: { label: "Bills", icon: IconReceipt, tone: "green" },
+  card: { label: "Credit card", icon: IconCreditCard, tone: "purple" },
+} as const;
+
+export function InsightsSummaryCardsSkeleton() {
+  return (
+    <StatCardsSkeleton
+      cards={[
+        { ...CARDS.total, details: 2 },
+        { ...CARDS.average, details: 2, wraps: true },
+        { ...CARDS.bills, wraps: true },
+        { ...CARDS.card, wraps: true },
+      ]}
+    />
+  );
+}
 
 export default function InsightsSummaryCards({
   insights,
@@ -30,7 +51,7 @@ export default function InsightsSummaryCards({
 
   return (
     <SimpleGrid columns={{ base: 2, xl: 4 }} gap={{ base: 3, md: 4 }}>
-      <StatCard label="Total spent" icon={IconWallet} tone="brand">
+      <StatCard {...CARDS.total}>
         <Stat.ValueText>{formatCents(insights.totalCents)}</Stat.ValueText>
         <Stat.HelpText>
           {insights.activeMonths} {insights.activeMonths === 1 ? "month" : "months"} with data
@@ -49,7 +70,7 @@ export default function InsightsSummaryCards({
           </HStack>
         )}
       </StatCard>
-      <StatCard label="Monthly average" icon={IconChartLine} tone="blue">
+      <StatCard {...CARDS.average}>
         <Stat.ValueText>{formatCents(insights.monthlyAverageCents)}</Stat.ValueText>
         {insights.peakMonth && (
           <Stat.HelpText>
@@ -64,13 +85,13 @@ export default function InsightsSummaryCards({
           </Stat.HelpText>
         )}
       </StatCard>
-      <StatCard label="Bills" icon={IconReceipt} tone="green">
+      <StatCard {...CARDS.bills}>
         <Stat.ValueText>{formatCents(insights.billsCents)}</Stat.ValueText>
         <Stat.HelpText>
           {share(insights.billsCents, insights.totalCents)} · {insights.billCount} bills
         </Stat.HelpText>
       </StatCard>
-      <StatCard label="Credit card" icon={IconCreditCard} tone="purple">
+      <StatCard {...CARDS.card}>
         <Stat.ValueText>{formatCents(insights.cardCents)}</Stat.ValueText>
         <Stat.HelpText>
           {share(insights.cardCents, insights.totalCents)} · {insights.statementCount}{" "}

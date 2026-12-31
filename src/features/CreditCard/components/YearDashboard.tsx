@@ -7,7 +7,6 @@ import {
   HStack,
   parseDate,
   SimpleGrid,
-  Skeleton,
   Stack,
   Tag,
   Text,
@@ -24,6 +23,7 @@ import useYearDashboardParams from "../hooks/useYearDashboardParams";
 import PeriodTransactionsTable from "./PeriodTransactionsTable";
 import StatementCategoryChart from "./StatementCategoryChart";
 import TopMerchantsList from "./TopMerchantsList";
+import YearDashboardSkeleton, { YearReportSkeleton } from "./YearDashboardSkeleton";
 import YearMonthlyChart from "./YearMonthlyChart";
 import YearSummaryCards from "./YearSummaryCards";
 import { categoryLabel, formatReferenceMonth } from "../utils/creditCard";
@@ -75,9 +75,13 @@ export default function YearDashboard() {
   );
   const report = useLatestDefined(liveReport);
   const isUpdating = liveReport === undefined && report !== undefined;
+  const selection = {
+    hasMonth: monthIndex !== undefined,
+    hasCategory: category !== undefined,
+  };
 
   if (year === undefined) {
-    return <Skeleton height="120px" variant="shine" aria-label="Loading yearly report" />;
+    return <YearDashboardSkeleton {...selection} />;
   }
 
   if (urlYear === undefined && years?.length === 0) {
@@ -149,10 +153,7 @@ export default function YearDashboard() {
       )}
 
       {report === undefined ? (
-        <Stack gap={4} aria-label="Loading yearly report">
-          <Skeleton height="120px" variant="shine" />
-          <Skeleton height="300px" variant="shine" />
-        </Stack>
+        <YearReportSkeleton {...selection} />
       ) : (
         <Stack
           gap={4}

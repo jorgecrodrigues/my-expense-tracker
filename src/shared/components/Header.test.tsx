@@ -85,6 +85,16 @@ describe("Header", () => {
     expect(screen.getByText("Not provided")).toBeInTheDocument();
   });
 
+  it("does not show a guest while the viewer loads", () => {
+    viewer = undefined;
+    renderWithChakra(<Header />);
+    expect(
+      screen.getByRole("button", { name: "Account menu" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Guest")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not provided")).not.toBeInTheDocument();
+  });
+
   it("shows the signed-in name and email when viewer data is present", () => {
     viewer = {
       name: "Ada Lovelace",

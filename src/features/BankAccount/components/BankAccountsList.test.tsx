@@ -147,6 +147,13 @@ describe("BankAccountsList", () => {
       render(<BankAccountsList />);
       expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
     });
+
+    it("shows neither the empty message nor a total before the data arrives", () => {
+      render(<BankAccountsList />);
+      expect(screen.getByText("Loading accounts")).toBeInTheDocument();
+      expect(screen.queryByText(/No accounts found/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
+    });
   });
 
   describe("with data", () => {
