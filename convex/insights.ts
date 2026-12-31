@@ -10,7 +10,6 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { getYearStatements } from "./creditCardStatements";
 import { requireUserId } from "./lib/auth";
-import { MIN_REPORT_YEAR } from "./lib/creditCardReport";
 import {
   buildInsightsPrompt,
   buildYearInsights,
@@ -43,10 +42,6 @@ async function loadInsights(
     throw new Error("Invalid time zone offset");
   }
   const statements = await getYearStatements(ctx, userId, year);
-  const previousStatements =
-    year > MIN_REPORT_YEAR
-      ? await getYearStatements(ctx, userId, year - 1, 12)
-      : [];
   // Padded by a day because stored dates may be in UTC.
   const bills = await ctx.db
     .query("expenses")
@@ -60,7 +55,6 @@ async function loadInsights(
   return buildYearInsights(year, bills, statements, {
     includeCardBills,
     offsetMinutes,
-    previousStatements,
   });
 }
 

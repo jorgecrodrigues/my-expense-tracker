@@ -3,10 +3,8 @@ import {
   categoryLabel,
   formatCents,
   formatReferenceMonth,
-  TOTAL_MISMATCH_TOLERANCE_CENTS,
 } from "@/features/CreditCard/utils/creditCard";
 import type {
-  CardComparisonMonth,
   CategoryTrend,
   InsightsMonth,
   YearInsights,
@@ -222,52 +220,4 @@ export function splitSections(markdown: string): string[] {
     .split(/^(?=#{1,6}\s)/m)
     .map((section) => section.trim())
     .filter(Boolean);
-}
-
-export type CardDifferenceStatus =
-  | "empty"
-  | "noBill"
-  | "noStatement"
-  | "match"
-  | "statementsHigher"
-  | "billsHigher";
-
-export interface CardDifference extends CardComparisonMonth {
-  status: CardDifferenceStatus;
-  /** Statements minus bills; 0 when one of them is missing. */
-  differenceCents: number;
-}
-
-export function getCardDifference(month: CardComparisonMonth): CardDifference {
-  const hasStatement = month.statements.length > 0;
-  const hasBill = month.bills.length > 0;
-  if (!hasStatement || !hasBill) {
-    const status = hasStatement ? "noBill" : hasBill ? "noStatement" : "empty";
-    return { ...month, status, differenceCents: 0 };
-  }
-  const differenceCents = month.statementsCents - month.billsCents;
-  if (Math.abs(differenceCents) <= TOTAL_MISMATCH_TOLERANCE_CENTS) {
-    return { ...month, status: "match", differenceCents };
-  }
-  return {
-    ...month,
-    status: differenceCents > 0 ? "statementsHigher" : "billsHigher",
-    differenceCents,
-  };
-}
-
-/** Totals of the months that have both a statement and a bill. */
-export function summarizeCardDifferences(months: CardDifference[]) {
-  const compared = months.filter(
-    (m) => m.statements.length > 0 && m.bills.length > 0,
-  );
-  const total = (pick: (m: CardDifference) => number) =>
-    compared.reduce((sum, m) => sum + pick(m), 0);
-  return {
-    compared: compared.length,
-    matching: compared.filter((m) => m.status === "match").length,
-    statementsCents: total((m) => m.statementsCents),
-    billsCents: total((m) => m.billsCents),
-    differenceCents: total((m) => m.differenceCents),
-  };
 }
