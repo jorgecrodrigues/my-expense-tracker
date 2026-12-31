@@ -13,7 +13,18 @@ vi.mock("../../../../convex/_generated/api", () => ({
   api: { expensesfiles: { getExpenseFiles: "getExpenseFiles" } },
 }));
 
-vi.mock("convex/react", () => ({ useQuery: useQueryMock }));
+vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+ useQuery: useQueryMock }));
 
 vi.mock("@/shared/animation/chakraMotion", () => ({
   dialogBackdropMotion: {},

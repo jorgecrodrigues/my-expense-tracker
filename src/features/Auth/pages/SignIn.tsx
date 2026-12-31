@@ -24,6 +24,7 @@ import { pageStaggerEnter } from "@/shared/animation/chakraMotion";
 import { toaster } from "@/components/ui/toaster";
 import SignInPreview from "../components/SignInPreview";
 import { api } from "../../../../convex/_generated/api";
+import useBrowserOnline from "@/shared/offline/useBrowserOnline";
 
 function oauthFlowErrorMessage(
   error: "ACCESS_DENIED" | "EXPIRED" | "INVALID_FLOW" | "OTHER_ERROR",
@@ -49,6 +50,7 @@ export default function SignIn() {
   const { flowError } = useOauth();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
+  const online = useBrowserOnline();
   const [signingIn, setSigningIn] = React.useState(false);
   const flowErrorToastShown = React.useRef(false);
 
@@ -175,12 +177,19 @@ export default function SignIn() {
               <Text color="fg.muted">
                 Use your GitHub account to sign in and manage your expenses.
               </Text>
+              {!online && (
+                <Text color="fg.muted" fontSize="sm">
+                  Sign-in needs an internet connection. Cached expense data is
+                  only available after you have signed in online on this device.
+                </Text>
+              )}
             </Stack>
             <Button
               size="xl"
               w="full"
               borderRadius="xl"
               onClick={handleSignIn}
+              disabled={!online}
               loading={signingIn}
               loadingText="Redirecting to GitHub..."
             >

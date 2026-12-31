@@ -10,7 +10,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { IconArchiveFilled } from "@tabler/icons-react";
-import { useQuery } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import { api } from "../../../../convex/_generated/api";
 import {
@@ -30,7 +30,7 @@ export default function ManageExpenseFiles({
 }: ManageExpenseFilesProps) {
   const [open, setOpen] = React.useState(false);
 
-  const files = useQuery(
+  const files = useCachedQuery(
     api.expensesfiles.getExpenseFiles,
     open ? { expenseId: expense._id } : "skip",
   );

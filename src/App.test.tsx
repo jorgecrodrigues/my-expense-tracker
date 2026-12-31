@@ -6,13 +6,24 @@ import "@testing-library/jest-dom/vitest";
 
 let authState: "loading" | "authenticated" | "unauthenticated" = "loading";
 
-vi.mock("convex/react", () => ({
-  AuthLoading: ({ children }: { children: React.ReactNode }) =>
-    authState === "loading" ? <>{children}</> : null,
-  Authenticated: ({ children }: { children: React.ReactNode }) =>
-    authState === "authenticated" ? <>{children}</> : null,
-  Unauthenticated: ({ children }: { children: React.ReactNode }) =>
-    authState === "unauthenticated" ? <>{children}</> : null,
+vi.mock("@/shared/offline/OfflineSessionGate", () => ({
+  default: ({
+    loading,
+    authenticated,
+    unauthenticated,
+  }: {
+    loading: React.ReactNode;
+    authenticated: React.ReactNode;
+    unauthenticated: React.ReactNode;
+  }) => {
+    if (authState === "loading") return <>{loading}</>;
+    if (authState === "authenticated") return <>{authenticated}</>;
+    return <>{unauthenticated}</>;
+  },
+}));
+
+vi.mock("@/shared/offline/ConnectionBanner", () => ({
+  default: () => null,
 }));
 
 vi.mock("@chakra-ui/react", () => ({

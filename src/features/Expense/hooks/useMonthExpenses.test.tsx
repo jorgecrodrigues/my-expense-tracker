@@ -9,7 +9,18 @@ vi.mock("../../../../convex/_generated/api", () => ({
   api: { expenses: { getExpensesInRange: "getExpensesInRange" } },
 }));
 
-vi.mock("convex/react", () => ({ useQuery }));
+vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+ useQuery }));
 
 import useMonthExpenses from "./useMonthExpenses";
 

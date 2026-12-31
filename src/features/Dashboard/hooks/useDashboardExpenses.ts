@@ -1,4 +1,4 @@
-import { useQuery } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
 import { api } from "../../../../convex/_generated/api";
 
 /**
@@ -8,7 +8,7 @@ import { api } from "../../../../convex/_generated/api";
  * by local time on the client.
  */
 export default function useDashboardExpenses(year: number) {
-  return useQuery(api.expenses.getExpensesInRange, {
+  return useCachedQuery(api.expenses.getExpensesInRange, {
     start: `${year - 2}-12-30`,
     end: `${year + 1}-01-02`,
   });

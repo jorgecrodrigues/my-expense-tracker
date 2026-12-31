@@ -35,6 +35,7 @@ const { fileUploadState, uploadState, toasterMock } = vi.hoisted(() => ({
         files: File[],
       ) => Promise<{ uploaded: File[]; failed: File[] }>,
       uploading: false,
+      canWrite: true,
     },
     expenseId: undefined as string | undefined,
   },
@@ -173,7 +174,7 @@ beforeEach(() => {
     clearFiles,
     clearRejectedFiles: vi.fn(),
   };
-  uploadState.current = { upload, uploading: false };
+  uploadState.current = { upload, uploading: false, canWrite: true };
   toasterMock.create = vi.fn();
 });
 

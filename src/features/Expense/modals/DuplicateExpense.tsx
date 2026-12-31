@@ -14,7 +14,9 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
+import useCachedQuery from "@/shared/offline/useCachedQuery";
+import useOfflineWrites from "@/shared/offline/useOfflineWrites";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import CategoryCombobox from "@/shared/components/CategoryCombobox";
@@ -80,10 +82,11 @@ export default function DuplicateExpenseDialog(props: DuplicateExpenseProps) {
   const [amount, setAmount] = React.useState<number>(expense.amount);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const expenseCategoryOptions = useQuery(
+  const expenseCategoryOptions = useCachedQuery(
     api.expenses.getExpenseCategoryOptions,
   );
   const addRecurringExpenses = useMutation(api.expenses.addRecurringExpenses);
+  const { canWrite, guardWrite } = useOfflineWrites();
 
   const schedule = React.useMemo(() => getSchedule(recurrence), [recurrence]);
   const count = schedule.dates.length;
@@ -99,6 +102,7 @@ export default function DuplicateExpenseDialog(props: DuplicateExpenseProps) {
   const handleSubmit = async (event: React.FormEvent<HTMLElement>) => {
     event.preventDefault();
     if (count === 0) return;
+    if (!guardWrite()) return;
 
     const formData = new FormData(event.currentTarget as HTMLFormElement);
     const description = String(formData.get("description") ?? "").trim();
@@ -146,6 +150,7 @@ export default function DuplicateExpenseDialog(props: DuplicateExpenseProps) {
           aria-label="Duplicate Expense"
           title="Duplicate Expense"
           variant="ghost"
+          disabled={!canWrite}
         >
           <IconCopyPlusFilled />
         </IconButton>
@@ -238,7 +243,7 @@ export default function DuplicateExpenseDialog(props: DuplicateExpenseProps) {
                 type="submit"
                 variant="solid"
                 loading={isSubmitting}
-                disabled={count === 0}
+                disabled={count === 0 || !canWrite}
               >
                 {count === 1 ? "Create 1 bill" : `Create ${count} bills`}
               </Button>

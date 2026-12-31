@@ -32,12 +32,12 @@ function describeRejection(errors: readonly string[]): string {
 
 export default function StatementUploader() {
   const [issuer, setIssuer] = React.useState<CreditCardIssuer>("nubank");
-  const { upload, uploading } = useUploadStatement();
+  const { upload, uploading, canWrite } = useUploadStatement();
   const fileUpload = useFileUpload({
     maxFiles: 1,
     maxFileSize: MAX_STATEMENT_FILE_SIZE,
     accept: [STATEMENT_CONTENT_TYPE],
-    disabled: uploading,
+    disabled: uploading || !canWrite,
   });
   const file = fileUpload.acceptedFiles[0];
   const rejection = fileUpload.rejectedFiles[0];
@@ -124,6 +124,7 @@ export default function StatementUploader() {
                 loading={uploading}
                 loadingText="Uploading..."
                 onClick={handleUpload}
+                disabled={!canWrite}
               >
                 <IconSparkles />
                 Analyze statement

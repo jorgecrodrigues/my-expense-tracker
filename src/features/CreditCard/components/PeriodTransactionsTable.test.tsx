@@ -25,6 +25,17 @@ vi.mock("../../../../convex/_generated/api", () => ({
 }));
 
 vi.mock("convex/react", () => ({
+  useConvexConnectionState: () => ({
+    isWebSocketConnected: true,
+    hasEverConnected: true,
+    hasInflightRequests: false,
+    timeOfOldestInflightRequest: null,
+    connectionCount: 1,
+    connectionRetries: 0,
+    inflightMutations: 0,
+    inflightActions: 0,
+  }),
+
   useQuery: (fn: string, args: unknown) => {
     useQueryMock(fn, args);
     if (fn === "listCustomCategories") return [];
