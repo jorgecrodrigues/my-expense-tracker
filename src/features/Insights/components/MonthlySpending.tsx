@@ -14,8 +14,8 @@ import InsightsPanel from "./InsightsPanel";
 import MonthLinks from "./MonthLinks";
 
 const SERIES = [
-  { id: "bills", label: "Bills", color: "brand.solid" },
-  { id: "card", label: "Credit card", color: "purple.solid" },
+  { id: "bills", label: "Bills", color: "orange.solid" },
+  { id: "card", label: "Credit card", color: "orange.300" },
 ];
 
 function describeAverage(month: InsightsMonth, averageCents: number): string {
