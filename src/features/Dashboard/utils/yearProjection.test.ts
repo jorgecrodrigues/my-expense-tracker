@@ -40,8 +40,26 @@ describe("projectYearSpending", () => {
     makeExpense({ amount: 50, date: "2024-04-10T10:00" }),
   ];
 
-  it("returns null for a year that is not the current year", () => {
+  it("returns null for a past year", () => {
     expect(projectYearSpending([], previousYear, 2024, NOW)).toBeNull();
+  });
+
+  it("uses last year's pattern unscaled for a future year", () => {
+    const projection = projectYearSpending(
+      [makeExpense({ amount: 40, date: "2026-01-05T10:00" })],
+      [
+        makeExpense({ amount: 100, date: "2025-01-10T10:00" }),
+        makeExpense({ amount: 100, date: "2025-02-10T10:00" }),
+        makeExpense({ amount: 200, date: "2025-03-10T10:00" }),
+        makeExpense({ amount: 50, date: "2025-04-10T10:00" }),
+      ],
+      2026,
+      NOW,
+    );
+
+    expect(projection?.factor).toBe(1);
+    expect(projection?.monthly.slice(0, 4)).toEqual([100, 100, 200, 50]);
+    expect(projection?.estimatedYearTotal).toBe(450);
   });
 
   it("returns null when the previous year has no spending", () => {
