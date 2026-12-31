@@ -131,6 +131,11 @@ const expenses = [
     amount: 70,
     date: "2024-12-10T10:00",
   }),
+  makeExpense({
+    _id: "prev-housing" as Id<"expenses">,
+    amount: 90,
+    date: "2024-03-10T10:00",
+  }),
 ];
 
 const ids = (value: unknown) =>
@@ -184,6 +189,10 @@ describe("DashboardPage", () => {
       "mar-food",
       "feb",
     ]);
+    expect(ids(captured["monthly-trend"]?.previousYearExpenses)).toEqual([
+      "dec",
+      "prev-housing",
+    ]);
     expect(ids(captured["category-breakdown"]?.expenses)).toEqual([
       "mar-housing",
       "mar-food",
@@ -222,6 +231,10 @@ describe("DashboardPage", () => {
     expect(ids(captured["category-detail"]?.expenses)).toEqual([
       "mar-housing",
       "feb",
+    ]);
+    expect(ids(captured["category-detail"]?.previousYearExpenses)).toEqual([
+      "dec",
+      "prev-housing",
     ]);
     expect(captured["category-breakdown"]?.selectedCategory).toBe("Housing");
 

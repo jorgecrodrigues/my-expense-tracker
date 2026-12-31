@@ -36,10 +36,12 @@ export default function DashboardPage() {
 
     const previous = getPreviousMonth(year, monthIndex);
     const yearExpenses = filterByYear(expenses, year);
+    const previousYearExpenses = filterByYear(expenses, year - 1);
     const monthExpenses = filterByMonth(expenses, year, monthIndex);
 
     return {
       yearExpenses,
+      previousYearExpenses,
       monthExpenses,
       currentTotals: summarizeExpenses(monthExpenses, now),
       previousTotals: summarizeExpenses(
@@ -53,6 +55,16 @@ export default function DashboardPage() {
     () =>
       category
         ? data?.yearExpenses.filter((expense) => expense.category === category)
+        : undefined,
+    [category, data],
+  );
+
+  const categoryPreviousYearExpenses = React.useMemo(
+    () =>
+      category
+        ? data?.previousYearExpenses.filter(
+            (expense) => expense.category === category,
+          )
         : undefined,
     [category, data],
   );
@@ -98,6 +110,7 @@ export default function DashboardPage() {
         <Box gridColumn={{ lg: "span 3" }} minW={0}>
           <MonthlyTrendChart
             expenses={data?.yearExpenses}
+            previousYearExpenses={data?.previousYearExpenses}
             year={year}
             selectedMonthIndex={monthIndex}
             onSelectMonth={handleSelectMonth}
@@ -121,6 +134,7 @@ export default function DashboardPage() {
           category={category}
           year={year}
           expenses={categoryYearExpenses}
+          previousYearExpenses={categoryPreviousYearExpenses}
           selectedMonthIndex={monthIndex}
           onSelectMonth={handleSelectMonth}
           onClose={() => selectCategory(undefined)}

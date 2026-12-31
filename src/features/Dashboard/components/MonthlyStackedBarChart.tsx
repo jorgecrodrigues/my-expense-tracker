@@ -2,9 +2,11 @@ import React from "react";
 import { Chart, useChart } from "@chakra-ui/charts";
 import {
   Bar,
-  BarChart,
   CartesianGrid,
+  ComposedChart,
+  LabelList,
   Legend,
+  Line,
   ReferenceArea,
   ReferenceLine,
   Tooltip,
@@ -31,7 +33,13 @@ interface MonthlyStackedBarChartProps {
   height?: number;
   /** Grows past `height` to fill a flex column parent. */
   fill?: boolean;
+  /** Optional 12 projected monthly totals drawn as a dashed line. */
+  projection?: number[];
+  /** Draws the projected amount above each month on the projection line. */
+  showProjectionValues?: boolean;
 }
+
+const PROJECTION_KEY = "projection";
 
 type ChartRow = { month: string } & Record<string, number | string>;
 
@@ -43,14 +51,17 @@ export default function MonthlyStackedBarChart({
   showLegend = true,
   height = 300,
   fill = false,
+  projection,
+  showProjectionValues = false,
 }: MonthlyStackedBarChartProps) {
   const rows: ChartRow[] = React.useMemo(
     () =>
       data.map((values, monthIndex) => ({
         ...values,
         month: getMonthLabel(monthIndex, "short"),
+        ...(projection ? { [PROJECTION_KEY]: projection[monthIndex] ?? 0 } : {}),
       })),
-    [data],
+    [data, projection],
   );
 
   const average = React.useMemo(() => {
@@ -66,12 +77,23 @@ export default function MonthlyStackedBarChart({
 
   const chart = useChart<ChartRow>({
     data: rows,
-    series: series.map((item) => ({
-      name: item.id,
-      label: item.label,
-      color: item.color,
-      stackId: "total",
-    })),
+    series: [
+      ...series.map((item) => ({
+        name: item.id,
+        label: item.label,
+        color: item.color,
+        stackId: "total",
+      })),
+      ...(projection
+        ? [
+            {
+              name: PROJECTION_KEY,
+              label: "Previous year projection",
+              color: "fg.subtle",
+            },
+          ]
+        : []),
+    ],
   });
 
   const selectedLabel =
@@ -85,7 +107,12 @@ export default function MonthlyStackedBarChart({
       w="full"
       chart={chart}
     >
-      <BarChart data={chart.data} barCategoryGap="18%" responsive>
+      <ComposedChart
+        data={chart.data}
+        barCategoryGap="18%"
+        margin={{ top: showProjectionValues ? 18 : 8 }}
+        responsive
+      >
         <CartesianGrid
           stroke={chart.color("border.muted")}
           strokeDasharray="3 3"
@@ -120,7 +147,7 @@ export default function MonthlyStackedBarChart({
           animationDuration={100}
           content={
             <Chart.Tooltip
-              showTotal
+              showTotal={!projection}
               formatter={(value) => formatBRL(Number(value ?? 0))}
             />
           }
@@ -129,8 +156,8 @@ export default function MonthlyStackedBarChart({
         {average > 0 && (
           <ReferenceLine
             y={average}
-            stroke={chart.color("fg.subtle")}
-            strokeDasharray="4 4"
+            stroke={chart.color("fg.muted")}
+            strokeWidth={1}
             label={{
               value: `Avg ${formatBRL(average, true)}`,
               position: "insideBottomRight",
@@ -144,25 +171,60 @@ export default function MonthlyStackedBarChart({
           />
         )}
 
+        {chart.series
+          .filter((item) => item.name !== PROJECTION_KEY)
+          .map((item) => (
+            <Bar
+              key={String(item.name)}
+              name={String(item.name)}
+              dataKey={chart.key(item.name)}
+              stackId={item.stackId}
+              fill={chart.color(item.color)}
+              fillOpacity={chart.getSeriesOpacity(String(item.name), 0.25)}
+              maxBarSize={48}
+              isAnimationActive={false}
+              cursor={onSelectMonth ? "pointer" : undefined}
+              onClick={(_, index) => onSelectMonth?.(index)}
+            />
+          ))}
+
+        {projection && (
+          <Line
+            type="linear"
+            name={PROJECTION_KEY}
+            dataKey={chart.key(PROJECTION_KEY)}
+            stroke={chart.color("fg.subtle")}
+            strokeWidth={1}
+            strokeOpacity={0.7}
+            strokeDasharray="4 4"
+            legendType="line"
+            dot={
+              showProjectionValues
+                ? { r: 2.5, fill: chart.color("fg.subtle"), strokeWidth: 0 }
+                : false
+            }
+            isAnimationActive={false}
+          >
+            {showProjectionValues && (
+              <LabelList
+                dataKey={chart.key(PROJECTION_KEY)}
+                position="top"
+                offset={8}
+                formatter={(value) => formatBRL(Number(value ?? 0), true)}
+                fill={chart.color("fg.muted")}
+                fontSize={10}
+                stroke={chart.color("bg.panel")}
+                strokeWidth={3}
+                paintOrder="stroke"
+              />
+            )}
+          </Line>
+        )}
+
         {showLegend && (
           <Legend content={<Chart.Legend interaction="hover" />} />
         )}
-
-        {chart.series.map((item) => (
-          <Bar
-            key={String(item.name)}
-            name={String(item.name)}
-            dataKey={chart.key(item.name)}
-            stackId={item.stackId}
-            fill={chart.color(item.color)}
-            fillOpacity={chart.getSeriesOpacity(String(item.name), 0.25)}
-            maxBarSize={48}
-            isAnimationActive={false}
-            cursor={onSelectMonth ? "pointer" : undefined}
-            onClick={(_, index) => onSelectMonth?.(index)}
-          />
-        ))}
-      </BarChart>
+      </ComposedChart>
     </Chart.Root>
   );
 }
