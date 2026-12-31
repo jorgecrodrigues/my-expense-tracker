@@ -2,6 +2,7 @@
 import React from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 
@@ -10,6 +11,8 @@ type ChartProps = {
   series: Array<{ id: string; label: string }>;
   selectedMonthIndex?: number;
   onSelectMonth?: (monthIndex: number) => void;
+  projection?: number[];
+  showProjectionValues?: boolean;
 };
 
 const { chartProps } = vi.hoisted(() => ({
@@ -140,5 +143,54 @@ describe("MonthlyTrendChart", () => {
     ]);
     expect(chartProps.current?.data[0]).toEqual({ k1: 100 });
     expect(chartProps.current?.data[2]).toEqual({ k0: 300 });
+  });
+
+  it("shows the year-end projection from the previous year", async () => {
+    const user = userEvent.setup();
+    renderChart({
+      previousYearExpenses: [
+        makeExpense({ amount: 50, date: "2024-01-10T10:00" }),
+        makeExpense({ amount: 50, date: "2024-02-10T10:00" }),
+        makeExpense({ amount: 80, date: "2024-03-10T10:00" }),
+        makeExpense({ amount: 20, date: "2024-04-10T10:00" }),
+      ],
+    });
+
+    const summary = screen
+      .getByText(/Year total/)
+      .textContent?.replace(/\s/g, " ");
+    // Jan+Feb this year: 100; last year: 100; factor 1. Completed 100 + Mar 80 + Apr 20.
+    expect(summary).toBe(
+      "Year total R$ 450,00 · Monthly average R$ 150,00 · Previous year projection R$ 200,00",
+    );
+    expect(chartProps.current?.projection?.slice(0, 4)).toEqual([
+      50, 50, 80, 20,
+    ]);
+    expect(chartProps.current?.showProjectionValues).toBe(false);
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Show previous year projection values",
+      }),
+    );
+    expect(chartProps.current?.showProjectionValues).toBe(true);
+  });
+
+  it("hides the projection for a past year", () => {
+    renderChart({
+      year: 2024,
+      expenses: [makeExpense({ date: "2024-01-10T10:00", amount: 100 })],
+      previousYearExpenses: [
+        makeExpense({ amount: 80, date: "2023-01-10T10:00" }),
+      ],
+    });
+    expect(screen.getByText(/Year total/).textContent).not.toMatch(
+      /Previous year projection/,
+    );
+    expect(chartProps.current?.projection).toBeUndefined();
+    expect(
+      screen.queryByRole("checkbox", {
+        name: "Show previous year projection values",
+      }),
+    ).not.toBeInTheDocument();
   });
 });
