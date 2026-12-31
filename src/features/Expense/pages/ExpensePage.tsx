@@ -78,22 +78,22 @@ export default function ExpensePage() {
         title="Expenses"
         description={`Manage and track your bills for ${monthLabel}`}
       >
-          {!isCurrentMonth && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => goToMonth(now.getFullYear(), now.getMonth())}
-            >
-              Go to {currentMonthLabel}
-            </Button>
-          )}
-          <CustomMonthPicker
-            value={[parseDate(`${formatMonthParam(year, monthIndex)}-01`)]}
-            onPreviousMonth={() => goToMonth(year, monthIndex - 1)}
-            onNextMonth={() => goToMonth(year, monthIndex + 1)}
-            onValueChange={handleDateChange}
-          />
-          <CreateOrEditExpenseDialog />
+        {!isCurrentMonth && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => goToMonth(now.getFullYear(), now.getMonth())}
+          >
+            Go to {currentMonthLabel}
+          </Button>
+        )}
+        <CustomMonthPicker
+          value={[parseDate(`${formatMonthParam(year, monthIndex)}-01`)]}
+          onPreviousMonth={() => goToMonth(year, monthIndex - 1)}
+          onNextMonth={() => goToMonth(year, monthIndex + 1)}
+          onValueChange={handleDateChange}
+        />
+        <CreateOrEditExpenseDialog />
       </PageHeader>
 
       <SummaryCards
