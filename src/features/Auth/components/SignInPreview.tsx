@@ -6,6 +6,7 @@ import {
   Text,
   type BoxProps,
 } from "@chakra-ui/react";
+import { useColorMode } from "@/components/ui/color-mode";
 import { pageStaggerEnter } from "@/shared/animation/chakraMotion";
 import { formatBRL } from "@/shared/utils/currency";
 
@@ -13,18 +14,18 @@ import { formatBRL } from "@/shared/utils/currency";
 const MONTHS = [62, 58, 81, 66, 60, 74, 69, 64, 71, 57, 78, 92];
 
 const BILLS = [
-  { name: "Rent", amount: 2400, note: "Paid", color: "brand.fg" },
+  { name: "Rent", amount: 2400, note: "Paid", paid: true },
   {
     name: "Health plan",
     amount: 640,
     note: "Due in 3 days",
-    color: "fg.warning",
+    paid: false,
   },
   {
     name: "Internet",
     amount: 119.9,
     note: "Due in 6 days",
-    color: "fg.warning",
+    paid: false,
   },
 ];
 
@@ -47,6 +48,10 @@ function PreviewCard(props: BoxProps) {
  * since its figures mean nothing to someone who has not signed in.
  */
 export default function SignInPreview() {
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+  const paidColor = isDark ? "gray.300" : "brand.fg";
+
   return (
     <Box
       aria-hidden
@@ -79,7 +84,7 @@ export default function SignInPreview() {
               {formatBRL(5458.8)}
             </Text>
           </Stack>
-          <Text fontSize="sm" color="brand.fg" fontWeight="medium">
+          <Text fontSize="sm" color={paidColor} fontWeight="medium">
             85% paid
           </Text>
         </HStack>
@@ -90,7 +95,15 @@ export default function SignInPreview() {
               flex="1"
               h={`${height}%`}
               borderRadius="sm"
-              bg={index === MONTHS.length - 1 ? "brand.400" : "brand.800"}
+              bg={
+                index === MONTHS.length - 1
+                  ? isDark
+                    ? "gray.300"
+                    : "brand.400"
+                  : isDark
+                    ? "gray.700"
+                    : "brand.800"
+              }
               transformOrigin="bottom"
               animation={`bar-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${300 + index * 35}ms both`}
             />
@@ -116,7 +129,7 @@ export default function SignInPreview() {
             <HStack key={bill.name} justify="space-between" fontSize="sm">
               <Stack gap={0}>
                 <Text>{bill.name}</Text>
-                <Text fontSize="xs" color={bill.color}>
+                <Text fontSize="xs" color={bill.paid ? paidColor : "fg.warning"}>
                   {bill.note}
                 </Text>
               </Stack>
