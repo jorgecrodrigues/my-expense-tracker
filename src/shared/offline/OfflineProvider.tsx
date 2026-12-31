@@ -11,47 +11,71 @@ import {
 
 interface OfflineContextValue {
   userId: string | null;
-  savedAt: number | null;
-  servingCache: boolean;
   rememberUserId: (userId: string) => void;
-  reportCachedSnapshot: (savedAt: number) => void;
-  reportLiveData: () => void;
+  /** Tells that a query, identified by `sourceId`, is showing saved data. */
+  reportCachedSnapshot: (sourceId: string, savedAt: number) => void;
+  /** Tells that the query has live data or is not on screen anymore. */
+  clearCachedSnapshot: (sourceId: string) => void;
   clearOfflineState: () => Promise<void>;
+}
+
+interface OfflineStatus {
+  /** Whether any query on screen is showing saved data. */
+  servingCache: boolean;
+  savedAt: number | null;
 }
 
 const OfflineContext = React.createContext<OfflineContextValue | undefined>(
   undefined,
 );
 
+// Apart from the context above, which every query reads, so that a change of
+// status doesn't render all of them again.
+const OfflineStatusContext = React.createContext<OfflineStatus>({
+  servingCache: false,
+  savedAt: null,
+});
+
+const NO_SNAPSHOTS: ReadonlyMap<string, number> = new Map();
+
 export function OfflineProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = React.useState<string | null>(() =>
     typeof window === "undefined" ? null : getOfflineUserId(),
   );
-  const [savedAt, setSavedAt] = React.useState<number | null>(null);
-  const [servingCache, setServingCache] = React.useState(false);
+  /** When the data shown by each query was saved, by source id. */
+  const [snapshots, setSnapshots] = React.useState(NO_SNAPSHOTS);
 
   const rememberUserId = React.useCallback((nextUserId: string) => {
     setOfflineUserId(nextUserId);
     setUserId(nextUserId);
   }, []);
 
-  const reportCachedSnapshot = React.useCallback((nextSavedAt: number) => {
-    setServingCache(true);
-    setSavedAt((current) =>
-      current === null ? nextSavedAt : Math.max(current, nextSavedAt),
-    );
-  }, []);
+  const reportCachedSnapshot = React.useCallback(
+    (sourceId: string, savedAt: number) =>
+      setSnapshots((current) =>
+        current.get(sourceId) === savedAt
+          ? current
+          : new Map(current).set(sourceId, savedAt),
+      ),
+    [],
+  );
 
-  const reportLiveData = React.useCallback(() => {
-    setServingCache(false);
-  }, []);
+  const clearCachedSnapshot = React.useCallback(
+    (sourceId: string) =>
+      setSnapshots((current) => {
+        if (!current.has(sourceId)) return current;
+        const next = new Map(current);
+        next.delete(sourceId);
+        return next;
+      }),
+    [],
+  );
 
   const clearOfflineState = React.useCallback(async () => {
     const currentUserId = userId ?? getOfflineUserId();
     clearOfflineUserId();
     setUserId(null);
-    setSavedAt(null);
-    setServingCache(false);
+    setSnapshots(NO_SNAPSHOTS);
     if (currentUserId) {
       await clearQueryCacheForUser(currentUserId);
     } else {
@@ -62,26 +86,33 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
   const value = React.useMemo(
     () => ({
       userId,
-      savedAt,
-      servingCache,
       rememberUserId,
       reportCachedSnapshot,
-      reportLiveData,
+      clearCachedSnapshot,
       clearOfflineState,
     }),
     [
       userId,
-      savedAt,
-      servingCache,
       rememberUserId,
       reportCachedSnapshot,
-      reportLiveData,
+      clearCachedSnapshot,
       clearOfflineState,
     ],
   );
 
+  const servingCache = snapshots.size > 0;
+  const savedAt = servingCache ? Math.max(...snapshots.values()) : null;
+  const status = React.useMemo(
+    () => ({ servingCache, savedAt }),
+    [servingCache, savedAt],
+  );
+
   return (
-    <OfflineContext.Provider value={value}>{children}</OfflineContext.Provider>
+    <OfflineContext.Provider value={value}>
+      <OfflineStatusContext.Provider value={status}>
+        {children}
+      </OfflineStatusContext.Provider>
+    </OfflineContext.Provider>
   );
 }
 
@@ -95,4 +126,8 @@ export function useOfflineState(): OfflineContextValue {
 
 export function useOptionalOfflineState(): OfflineContextValue | null {
   return React.useContext(OfflineContext) ?? null;
+}
+
+export function useOfflineStatus(): OfflineStatus {
+  return React.useContext(OfflineStatusContext);
 }

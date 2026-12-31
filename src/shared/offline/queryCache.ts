@@ -8,6 +8,10 @@ export interface QueryCacheEntry<T = unknown> {
 }
 
 const memoryStore = new Map<string, QueryCacheEntry>();
+/** Last result saved for each key, as received from Convex. */
+const savedResults = new Map<string, unknown>();
+/** Reads in progress, shared by the components that use the same query. */
+const pendingReads = new Map<string, Promise<QueryCacheEntry | undefined>>();
 
 export function queryCacheKey(
   userId: string,
@@ -96,12 +100,19 @@ export async function writeQueryCache(
   args: unknown,
   data: unknown,
 ): Promise<QueryCacheEntry> {
+  const key = queryCacheKey(userId, functionName, args);
+  // Every row of a table may use the same query and receive the same result.
+  const saved = memoryStore.get(key);
+  if (saved && savedResults.has(key) && savedResults.get(key) === data) {
+    return saved;
+  }
+
   const entry: QueryCacheEntry = {
     data: sanitizeCachedQueryData(functionName, data),
     savedAt: Date.now(),
   };
-  const key = queryCacheKey(userId, functionName, args);
   memoryStore.set(key, entry);
+  savedResults.set(key, data);
 
   if (!canUseIndexedDb()) {
     return entry;
@@ -130,13 +141,25 @@ export async function readQueryCache<T>(
     return undefined;
   }
 
+  let read = pendingReads.get(key);
+  if (!read) {
+    read = readStoredEntry(key).finally(() => pendingReads.delete(key));
+    pendingReads.set(key, read);
+  }
+  return read as Promise<QueryCacheEntry<T> | undefined>;
+}
+
+async function readStoredEntry(
+  key: string,
+): Promise<QueryCacheEntry | undefined> {
   try {
-    const stored = await withStore<QueryCacheEntry<T>>("readonly", (store) =>
+    const stored = await withStore<QueryCacheEntry>("readonly", (store) =>
       store.get(key),
     );
-    if (stored) {
-      memoryStore.set(key, stored);
-    }
+    // A live result may have been saved in the meantime.
+    const newer = memoryStore.get(key);
+    if (newer) return newer;
+    if (stored) memoryStore.set(key, stored);
     return stored;
   } catch {
     return undefined;
@@ -146,7 +169,10 @@ export async function readQueryCache<T>(
 export async function clearQueryCacheForUser(userId: string): Promise<void> {
   const prefix = `${userId}::`;
   for (const key of [...memoryStore.keys()]) {
-    if (key.startsWith(prefix)) memoryStore.delete(key);
+    if (key.startsWith(prefix)) {
+      memoryStore.delete(key);
+      savedResults.delete(key);
+    }
   }
 
   if (!canUseIndexedDb()) return;
@@ -178,7 +204,7 @@ export async function clearQueryCacheForUser(userId: string): Promise<void> {
 }
 
 export async function clearAllQueryCache(): Promise<void> {
-  memoryStore.clear();
+  resetMemoryQueryCache();
   if (!canUseIndexedDb()) return;
   try {
     const db = await openDatabase();
@@ -200,4 +226,6 @@ export async function clearAllQueryCache(): Promise<void> {
 
 export function resetMemoryQueryCache(): void {
   memoryStore.clear();
+  savedResults.clear();
+  pendingReads.clear();
 }
