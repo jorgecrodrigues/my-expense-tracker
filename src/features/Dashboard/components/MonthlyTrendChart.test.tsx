@@ -8,7 +8,7 @@ import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 
 type ChartProps = {
   data: Record<string, number>[];
-  series: Array<{ id: string; label: string }>;
+  series: Array<{ id: string; label: string; color: string }>;
   selectedMonthIndex?: number;
   onSelectMonth?: (monthIndex: number) => void;
   projection?: number[];
@@ -111,6 +111,11 @@ describe("MonthlyTrendChart", () => {
       "paid",
       "pending",
       "overdue",
+    ]);
+    expect(chartProps.current?.series.map((s) => s.color)).toEqual([
+      "green.solid",
+      "blue.solid",
+      "red.solid",
     ]);
     expect(chartProps.current?.data[0]).toEqual({
       paid: 100,

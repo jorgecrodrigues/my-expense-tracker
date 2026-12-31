@@ -22,7 +22,15 @@ export default function PageHeader({
         {description && <Text color="fg.muted">{description}</Text>}
       </Stack>
       {children && (
-        <HStack gap={3} wrap="wrap">
+        // Keep the period controls on one row; wrap the whole group under the
+        // title instead of dropping the last button onto its own line.
+        <HStack
+          gap={3}
+          wrap={{ base: "wrap", md: "nowrap" }}
+          justify="flex-end"
+          align="center"
+          flexShrink={0}
+        >
           {children}
         </HStack>
       )}
