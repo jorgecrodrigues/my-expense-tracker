@@ -1,5 +1,7 @@
 import type React from "react";
-import { Box, HStack, Stack, Text } from "@chakra-ui/react";
+import { Box, HStack, Skeleton, Stack, Text } from "@chakra-ui/react";
+import LoadingRegion from "@/shared/components/skeletons/LoadingRegion";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import {
   formatCents,
@@ -13,6 +15,35 @@ interface TransactionCardProps {
   categoryOptions: CategoryOption[];
   /** Shown next to the date, e.g. the line type or the card issuer. */
   tag?: React.ReactNode;
+}
+
+export function TransactionCardsSkeleton() {
+  return (
+    <LoadingRegion label="Loading transactions" gap={0}>
+      {Array.from({ length: 4 }, (_, index) => (
+        <Stack
+          key={index}
+          gap={2}
+          py={3}
+          borderBottomWidth="1px"
+          borderColor="border.subtle"
+          _last={{ borderBottomWidth: 0 }}
+        >
+          <HStack justify="space-between" align="flex-start" gap={3}>
+            <Box flex="1" minW={0}>
+              <TextSkeleton fontSize="sm" width="9rem" />
+              <TextSkeleton fontSize="xs" width="7rem" />
+            </Box>
+            <TextSkeleton fontSize="sm" width="5rem" />
+          </HStack>
+          <HStack justify="space-between" gap={2}>
+            <TextSkeleton fontSize="xs" width="6rem" />
+            <Skeleton h={8} w="9rem" />
+          </HStack>
+        </Stack>
+      ))}
+    </LoadingRegion>
+  );
 }
 
 /** A transaction laid out as a list item, used instead of a table row on phones. */

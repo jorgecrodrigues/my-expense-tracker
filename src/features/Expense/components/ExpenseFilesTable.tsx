@@ -6,7 +6,7 @@ import {
   Icon,
   IconButton,
   Popover,
-  Spinner,
+  Skeleton,
   Stack,
   Table,
   Text,
@@ -19,6 +19,9 @@ import { api } from "../../../../convex/_generated/api";
 import { toaster } from "@/components/ui/toaster";
 import { popoverContentMotion } from "@/shared/animation/chakraMotion";
 import useIsMobile from "@/shared/hooks/useIsMobile";
+import LoadingRegion from "@/shared/components/skeletons/LoadingRegion";
+import TableRowsSkeleton from "@/shared/components/skeletons/TableRowsSkeleton";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
 import {
   formatFileUploadedAt,
   getExpenseFileIcon,
@@ -33,6 +36,26 @@ interface ExpenseFilesTableProps {
   files: ExpenseFileWithUrl[] | undefined;
 }
 
+const LOADING_LABEL = "Loading files...";
+const LOADING_ROWS = 2;
+
+const fileSkeleton = (
+  <HStack gap={3}>
+    <Skeleton boxSize={5} />
+    <Stack gap={0} flex="1" minW={0}>
+      <TextSkeleton width="10rem" />
+      <TextSkeleton fontSize="xs" width="7rem" />
+    </Stack>
+  </HStack>
+);
+
+const fileActionsSkeleton = (
+  <HStack gap={1} justify="flex-end">
+    <Skeleton boxSize={5} m={2} />
+    <Skeleton boxSize={5} m={2} />
+  </HStack>
+);
+
 export default function ExpenseFilesTable({ files }: ExpenseFilesTableProps) {
   const isMobile = useIsMobile();
 
@@ -40,10 +63,14 @@ export default function ExpenseFilesTable({ files }: ExpenseFilesTableProps) {
     return (
       <Stack gap={0}>
         {files === undefined && (
-          <HStack justify="center" py={4} color="fg.muted">
-            <Spinner size="sm" />
-            <Text>Loading files...</Text>
-          </HStack>
+          <LoadingRegion label={LOADING_LABEL} gap={0}>
+            {Array.from({ length: LOADING_ROWS }, (_, index) => (
+              <HStack key={index} justify="space-between" gap={3} py={2.5}>
+                {fileSkeleton}
+                {fileActionsSkeleton}
+              </HStack>
+            ))}
+          </LoadingRegion>
         )}
         {files?.length === 0 && (
           <Text textAlign="center" py={4} color="fg.muted">
@@ -103,14 +130,15 @@ export default function ExpenseFilesTable({ files }: ExpenseFilesTableProps) {
         </Table.Header>
         <Table.Body>
           {files === undefined && (
-            <Table.Row>
-              <Table.Cell colSpan={3}>
-                <HStack justify="center" py={4} color="fg.muted">
-                  <Spinner size="sm" />
-                  <Text>Loading files...</Text>
-                </HStack>
-              </Table.Cell>
-            </Table.Row>
+            <TableRowsSkeleton
+              label={LOADING_LABEL}
+              rows={LOADING_ROWS}
+              cells={[
+                fileSkeleton,
+                <TextSkeleton width="8rem" />,
+                fileActionsSkeleton,
+              ]}
+            />
           )}
           {files?.length === 0 && (
             <Table.Row>

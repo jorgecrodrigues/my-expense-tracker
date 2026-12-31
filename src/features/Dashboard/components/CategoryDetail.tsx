@@ -14,6 +14,9 @@ import {
   Wrap,
 } from "@chakra-ui/react";
 import Panel, { PanelTitle } from "@/shared/components/Panel";
+import { BarChartSkeleton } from "@/shared/components/skeletons/ChartSkeletons";
+import LoadingRegion from "@/shared/components/skeletons/LoadingRegion";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
 import { formatBRL } from "@/shared/utils/currency";
 import { generateColorByString } from "@/shared/utils/color";
 import {
@@ -103,6 +106,57 @@ function BillCard({ bill, hidden }: { bill: GroupTotals; hidden: boolean }) {
         </Text>
       </HStack>
     </Box>
+  );
+}
+
+function CategoryDetailSkeleton() {
+  return (
+    <LoadingRegion label="Loading category detail" gap={5}>
+      <Stack gap={2}>
+        <HStack gap={6} wrap="wrap">
+          {["8rem", "7.5rem", "9rem"].map((width) => (
+            <TextSkeleton key={width} fontSize="sm" width={width} />
+          ))}
+        </HStack>
+        <HStack gap={2}>
+          <Skeleton flex="1" h="2" borderRadius="full" />
+          <TextSkeleton fontSize="xs" width="3.5rem" />
+        </HStack>
+      </Stack>
+      <Stack gap={2}>
+        <TextSkeleton fontSize="sm" width="14rem" my={1} />
+        <Wrap gap={2}>
+          {["8rem", "10rem", "7rem", "9rem"].map((width) => (
+            <Skeleton key={width} h={8} w={width} borderRadius="full" />
+          ))}
+        </Wrap>
+      </Stack>
+      <BarChartSkeleton height={280} />
+      <SimpleGrid minChildWidth="200px" gap={2}>
+        {Array.from({ length: 4 }, (_, index) => (
+          <Box
+            key={index}
+            borderWidth="1px"
+            borderColor="border.subtle"
+            borderLeftWidth="3px"
+            borderRadius="md"
+            px={2.5}
+            py={2}
+          >
+            <HStack justify="space-between" gap={2}>
+              <TextSkeleton fontSize="sm" width="45%" />
+              <TextSkeleton fontSize="sm" width="30%" />
+            </HStack>
+            <TextSkeleton fontSize="xs" width="25%" />
+            <Skeleton h="1.5" my={1.5} borderRadius="full" />
+            <HStack justify="space-between" gap={2}>
+              <TextSkeleton fontSize="xs" width="35%" />
+              <TextSkeleton fontSize="xs" width="35%" />
+            </HStack>
+          </Box>
+        ))}
+      </SimpleGrid>
+    </LoadingRegion>
   );
 }
 
@@ -221,10 +275,7 @@ export default function CategoryDetail({
       </HStack>
 
       {expenses === undefined ? (
-        <Stack gap={4}>
-          <Skeleton height="40px" variant="shine" />
-          <Skeleton height="280px" variant="shine" />
-        </Stack>
+        <CategoryDetailSkeleton />
       ) : (
         <Stack gap={5}>
           <Stack gap={2}>

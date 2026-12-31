@@ -12,6 +12,8 @@ import {
   Text,
 } from "@chakra-ui/react";
 import Panel, { PanelTitle } from "@/shared/components/Panel";
+import TableRowsSkeleton from "@/shared/components/skeletons/TableRowsSkeleton";
+import TextSkeleton from "@/shared/components/skeletons/TextSkeleton";
 import useIsMobile from "@/shared/hooks/useIsMobile";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
@@ -21,7 +23,7 @@ import {
   formatCents,
   formatDay,
 } from "../utils/creditCard";
-import TransactionCard from "./TransactionCard";
+import TransactionCard, { TransactionCardsSkeleton } from "./TransactionCard";
 import TransactionCategorySelect from "./TransactionCategorySelect";
 
 const PER_PAGE = 50;
@@ -55,6 +57,7 @@ export default function TransactionsTable({
       : { statementId, category: categoryFilter },
     { initialNumItems: PER_PAGE },
   );
+  const isLoading = status === "LoadingFirstPage" || status === "LoadingMore";
   const customCategories = useCachedQuery(
     api.creditCardStatements.listCustomCategories,
   );
@@ -121,10 +124,7 @@ export default function TransactionsTable({
             </Stack>
           )}
 
-          {(status === "LoadingFirstPage" || status === "LoadingMore") &&
-            Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} variant="shine" height="56px" />
-            ))}
+          {isLoading && <TransactionCardsSkeleton />}
 
           {status === "Exhausted" && results.length === 0 && (
             <Text textAlign="center" color="fg.muted" py={6}>
@@ -209,17 +209,19 @@ export default function TransactionsTable({
                 </Table.Row>
               ))}
 
-              {status === "LoadingFirstPage" || status === "LoadingMore"
-                ? Array.from({ length: 3 }).map((_, index) => (
-                    <Table.Row key={`skeleton-${index}`}>
-                      {Array.from({ length: COLUMNS }).map((_, cellIndex) => (
-                        <Table.Cell key={cellIndex}>
-                          <Skeleton variant="shine" height="20px" />
-                        </Table.Cell>
-                      ))}
-                    </Table.Row>
-                  ))
-                : null}
+              {isLoading && (
+                <TableRowsSkeleton
+                  label="Loading transactions"
+                  rows={status === "LoadingMore" ? 3 : 8}
+                  cells={[
+                    <TextSkeleton fontSize="xs" width="4.5rem" />,
+                    <TextSkeleton fontSize="xs" width="12rem" />,
+                    <Skeleton h={8} w="9rem" />,
+                    <Skeleton h={5} w="4rem" />,
+                    <TextSkeleton fontSize="xs" width="4.5rem" ms="auto" />,
+                  ]}
+                />
+              )}
 
               {status === "Exhausted" && results.length === 0 ? (
                 <Table.Row>

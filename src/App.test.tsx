@@ -40,6 +40,10 @@ vi.mock("@/shared/components/Logo", () => ({
   ),
 }));
 
+vi.mock("@/shared/components/skeletons/RouteSkeleton", () => ({
+  default: () => <div>RouteSkeleton</div>,
+}));
+
 vi.mock("@/shared/components/AppGrid", () => ({
   default: ({
     header,
@@ -150,6 +154,18 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText("InsightsPage")).toBeInTheDocument();
+  });
+
+  it("shows the route skeleton in the layout until the page code loads", async () => {
+    authState = "authenticated";
+    window.history.pushState({}, "", "/about");
+    render(<App />);
+
+    expect(screen.getByText("Header")).toBeInTheDocument();
+    expect(screen.getByText("RouteSkeleton")).toBeInTheDocument();
+
+    expect(await screen.findByText("AboutPage")).toBeInTheDocument();
+    expect(screen.queryByText("RouteSkeleton")).not.toBeInTheDocument();
   });
 
   it("renders 404 for unknown route when authenticated", async () => {

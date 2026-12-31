@@ -75,13 +75,14 @@ vi.mock("@chakra-ui/react", () => {
     </button>
   );
   return {
+    Box: Div,
     Button: ButtonStub,
     IconButton: ButtonStub,
     FormatByte: ({ value }: { value: number }) => <span>{value} B</span>,
     HStack: Div,
     Stack: Div,
     Icon: () => null,
-    Spinner: () => <span />,
+    Skeleton: () => <span />,
     Text: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
     Popover: {
       Root: Div,
@@ -304,7 +305,7 @@ describe("ExpenseFilesTable", () => {
 
     it("shows the loading and empty states", () => {
       const { rerender } = render(<ExpenseFilesTable files={undefined} />);
-      expect(screen.getByText("Loading files...")).toBeInTheDocument();
+      expect(screen.getByLabelText("Loading files...")).toBeInTheDocument();
 
       rerender(<ExpenseFilesTable files={[]} />);
       expect(

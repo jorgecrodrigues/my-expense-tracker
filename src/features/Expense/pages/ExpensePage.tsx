@@ -110,6 +110,7 @@ export default function ExpensePage() {
         category={category}
         onCategoryChange={setCategory}
         renderActions={renderExpenseActions}
+        actionCount={4}
         now={now}
       />
     </Stack>
